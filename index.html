@@ -16,7 +16,7 @@
       <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true"></span>Kvadranty</a>
       <nav aria-label="Hlavní navigace">
         <a href="#graf">Graf</a>
-        <a href="#data">Zdroje a metodika</a>
+        <a href="#metriky">Otázky a zdroje</a>
       </nav>
     </div>
   </header>
@@ -58,6 +58,7 @@
         <div class="chart-foot">
           <span><span class="origin-key" aria-hidden="true">⊕</span> <strong>0,0</strong> = <span id="origin-label">hodnota EU‑27</span></span>
           <span id="unit-note"></span>
+          <a class="chart-jump" href="#zebricky">Žebříčky ↓</a>
           <span title="Pearsonovo r popisuje lineární souvislost mezi hodnotami zemí." id="correlation"></span>
         </div>
       </div>
@@ -98,7 +99,7 @@
       <div id="presets" class="preset-list"></div>
     </section>
 
-    <section class="metric-guide" aria-label="Co přesně měříme">
+    <section class="metric-guide" id="metriky" aria-label="Co přesně měříme">
       <div id="sources"></div>
     </section>
 
@@ -112,7 +113,7 @@
 
     <section id="data" class="data-section" aria-label="Zdroje, metodika a tabulka">
       <details>
-        <summary>Zdroje a metodika <span id="data-count"></span></summary>
+        <summary>Jak číst graf <span id="data-count"></span></summary>
         <p>Každý bod představuje jednu zemi. Souřadnice vzniknou odečtením referenční hodnoty EU‑27 od hodnoty země. Podíly se proto na osách zobrazují v procentních bodech. Pravá strana a horní polovina grafu znamenají vyšší hodnoty než referenční hodnota.</p>
         <p>Používáme oficiální agregát EU‑27. Pokud ho zdroj neuvádí, střed tvoří prostý průměr 27 zemí. U každé osy uvádíme definici, rok, zdroj i typ referenční hodnoty. Pearsonovo <i>r</i> měří lineární souvislost mezi zeměmi. Samo o sobě neříká nic o příčině ani o souvislosti u jednotlivých lidí.</p>
       </details>

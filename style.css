@@ -204,6 +204,7 @@ th:first-child { text-align: left; }
 .axis-x { color: var(--x-ink); }
 .axis-y { color: var(--y-ink); }
 .chart-foot #correlation { margin-left: auto; }
+.chart-jump { color: var(--accent-dark); font-weight: 750; text-underline-offset: 3px; }
 .controls { background: #f1edfc; }
 .country-count { background: #fff3cc; border-color: #dec684; }
 .button-primary span { transition: transform 230ms ease; }
@@ -213,7 +214,7 @@ th:first-child { text-align: left; }
 .preset-list button:nth-child(2n) { background: var(--x-wash); }
 .preset-list button:nth-child(3n) { background: var(--y-wash); }
 
-.metric-guide { margin-block: 18px 30px; }
+.metric-guide { margin-block: 18px 30px; scroll-margin-top: 16px; }
 #sources, #rankings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .source, .ranking { background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--axis-bar); border-radius: 13px; padding: 14px 16px; min-width: 0; }
 .source h3, .ranking h3 { display: flex; align-items: baseline; gap: 8px; margin: 0; color: var(--axis-ink); font-size: 16px; }
@@ -230,7 +231,7 @@ th:first-child { text-align: left; }
 .response-options li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 7px; }
 .response-options .included { border-radius: 4px; background: var(--axis-wash); color: var(--axis-ink); font-weight: 750; }
 
-.rankings { margin-block: 24px 32px; }
+.rankings { margin-block: 24px 32px; scroll-margin-top: 16px; }
 .rankings-heading { display: flex; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 10px; }
 .rankings-heading h2 { font: 400 39px/1 var(--serif); margin: 0; }
 .rankings-heading p { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
@@ -266,6 +267,8 @@ th:first-child { text-align: left; }
   .intro .intro-motif { display: none; }
   #sources, #rankings { grid-template-columns: minmax(0, 1fr); }
   .chart-title h2 .axis-badge { height: 17px; min-width: 17px; }
+  .chart-title h2 .chart-metric { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: baseline; }
+  .chart-title h2 .title-times { display: none; }
   .rankings-heading { display: block; }
   .workspace { display: flex; flex-direction: column; }
   .chart-card { width: 100%; order: 2; }
