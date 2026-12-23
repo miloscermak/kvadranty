@@ -32,7 +32,8 @@ window.KVADRANTY_DATA = {
   "metrics": [
     {
       "id": "graduates",
-      "title": "Vysokoškoláci do 35 let",
+      "title": "Vysokoškoláci ve věku 25–34 let",
+      "chartQuestion": "Kolik lidí ve věku 25–34 let má vysokoškolské vzdělání?",
       "group": "Vzdělání a práce",
       "unit": "%",
       "digits": 1,
@@ -79,6 +80,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "life-sat",
       "title": "Spokojenost se životem",
+      "chartQuestion": "Jak jsou lidé spokojení se svým životem?",
       "group": "Život a bydlení",
       "unit": "body",
       "digits": 1,
@@ -134,6 +136,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "ai",
       "title": "Používání generativní AI",
+      "chartQuestion": "Kolik lidí za poslední tři měsíce použilo generativní AI?",
       "group": "Digitální život",
       "unit": "%",
       "digits": 1,
@@ -193,6 +196,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "shopping",
       "title": "Nákupy na internetu",
+      "chartQuestion": "Kolik lidí za poslední rok nakoupilo online?",
       "group": "Digitální život",
       "unit": "%",
       "digits": 1,
@@ -255,6 +259,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "digital-skills",
       "title": "Digitální dovednosti",
+      "chartQuestion": "Kolik lidí má alespoň základní digitální dovednosti?",
       "group": "Digitální život",
       "unit": "%",
       "digits": 1,
@@ -301,6 +306,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "social-media",
       "title": "Sociální sítě",
+      "chartQuestion": "Kolik lidí se zapojuje do dění na sociálních sítích?",
       "group": "Digitální život",
       "unit": "%",
       "digits": 1,
@@ -371,6 +377,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "banking",
       "title": "Internetové bankovnictví",
+      "chartQuestion": "Kolik lidí využívá internetové bankovnictví?",
       "group": "Digitální život",
       "unit": "%",
       "digits": 1,
@@ -441,6 +448,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "online-course",
       "title": "Online kurzy",
+      "chartQuestion": "Kolik lidí za poslední tři měsíce absolvovalo online kurz?",
       "group": "Digitální život",
       "unit": "%",
       "digits": 1,
@@ -502,6 +510,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "early-leavers",
       "title": "Předčasný odchod ze školy",
+      "chartQuestion": "Kolik mladých se dál nevzdělává a má nejvýš základní vzdělání?",
       "group": "Vzdělání a práce",
       "unit": "%",
       "digits": 1,
@@ -548,6 +557,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "neet",
       "title": "Mladí mimo práci a studium",
+      "chartQuestion": "Kolik mladých nepracuje, nestuduje ani se neučí na povolání?",
       "group": "Vzdělání a práce",
       "unit": "%",
       "digits": 1,
@@ -594,6 +604,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "employment",
       "title": "Zaměstnanost",
+      "chartQuestion": "Kolik lidí ve věku 20–64 let pracuje?",
       "group": "Vzdělání a práce",
       "unit": "%",
       "digits": 1,
@@ -640,6 +651,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "young-unemployment",
       "title": "Nezaměstnanost mladých",
+      "chartQuestion": "Jaká je nezaměstnanost mezi lidmi ve věku 15–24 let?",
       "group": "Vzdělání a práce",
       "unit": "%",
       "digits": 1,
@@ -686,6 +698,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "leaving-home",
       "title": "Odchod od rodičů",
+      "chartQuestion": "V kolika letech se mladí obvykle stěhují od rodičů?",
       "group": "Život a bydlení",
       "unit": "let",
       "digits": 1,
@@ -732,6 +745,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "crowding",
       "title": "Přeplněné bydlení",
+      "chartQuestion": "Kolik lidí bydlí v domácnosti, kde chybí pokoje?",
       "group": "Život a bydlení",
       "unit": "%",
       "digits": 1,
@@ -778,6 +792,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "housing-costs",
       "title": "Vysoké náklady na bydlení",
+      "chartQuestion": "Kolik lidí žije v domácnosti, která za bydlení dává přes 40 % příjmu?",
       "group": "Život a bydlení",
       "unit": "%",
       "digits": 1,
@@ -824,6 +839,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "poverty",
       "title": "Riziko chudoby či vyloučení",
+      "chartQuestion": "Kolik lidí je ohroženo chudobou nebo sociálním vyloučením?",
       "group": "Život a bydlení",
       "unit": "%",
       "digits": 1,
@@ -870,6 +886,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "life-expectancy",
       "title": "Naděje dožití",
+      "chartQuestion": "Jaké délky života se mohou dožít právě narozené děti?",
       "group": "Obyvatelstvo",
       "unit": "let",
       "digits": 1,
@@ -915,7 +932,8 @@ window.KVADRANTY_DATA = {
     },
     {
       "id": "fertility",
-      "title": "Plodnost",
+      "title": "Dětí na ženu",
+      "chartQuestion": "Kolik dětí v průměru připadá na jednu ženu?",
       "group": "Obyvatelstvo",
       "unit": "dětí na ženu",
       "digits": 2,
@@ -962,6 +980,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "first-child",
       "title": "Věk při narození prvního dítěte",
+      "chartQuestion": "V kolika letech mají ženy v průměru první dítě?",
       "group": "Obyvatelstvo",
       "unit": "let",
       "digits": 1,
@@ -1008,6 +1027,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "median-age",
       "title": "Medián věku obyvatel",
+      "chartQuestion": "Jaký věk dělí obyvatelstvo na mladší a starší polovinu?",
       "group": "Obyvatelstvo",
       "unit": "let",
       "digits": 1,
@@ -1054,6 +1074,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "renewables",
       "title": "Obnovitelné zdroje",
+      "chartQuestion": "Jaká část spotřebované energie pochází z obnovitelných zdrojů?",
       "group": "Doprava a prostředí",
       "unit": "%",
       "digits": 1,
@@ -1100,6 +1121,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "cars",
       "title": "Osobní auta",
+      "chartQuestion": "Kolik osobních aut připadá na tisíc obyvatel?",
       "group": "Doprava a prostředí",
       "unit": "aut na 1 000 obyvatel",
       "digits": 0,
@@ -1146,6 +1168,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "tourism",
       "title": "Turistická přenocování",
+      "chartQuestion": "Kolik turistických přenocování připadá na jednoho obyvatele?",
       "group": "Ekonomika a cestování",
       "unit": "nocí na osobu",
       "digits": 1,
@@ -1192,6 +1215,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "gdp",
       "title": "HDP na obyvatele",
+      "chartQuestion": "Jak vysoké je HDP na obyvatele po zohlednění kupní síly?",
       "group": "Ekonomika a cestování",
       "unit": "body indexu",
       "digits": 0,
@@ -1238,6 +1262,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "restaurants",
       "title": "Ceny v restauracích a hotelech",
+      "chartQuestion": "Jak drahé jsou restaurace a hotely ve srovnání s EU?",
       "group": "Ekonomika a cestování",
       "unit": "body indexu",
       "digits": 1,
@@ -1283,7 +1308,8 @@ window.KVADRANTY_DATA = {
     },
     {
       "id": "culture-matters",
-      "title": "Kultura je důležitá",
+      "title": "Osobní význam kultury",
+      "chartQuestion": "Pro kolik lidí je kultura důležitá?",
       "group": "Postoje a kultura",
       "unit": "%",
       "digits": 0,
@@ -1353,6 +1379,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "making-art",
       "title": "Vlastní umělecká tvorba",
+      "chartQuestion": "Kolik lidí se v posledním roce věnovalo umění?",
       "group": "Postoje a kultura",
       "unit": "%",
       "digits": 0,
@@ -1430,7 +1457,8 @@ window.KVADRANTY_DATA = {
     },
     {
       "id": "climate-serious",
-      "title": "Závažnost změny klimatu",
+      "title": "Klima jako velmi vážný problém",
+      "chartQuestion": "Kolik lidí považuje změnu klimatu za velmi vážný problém?",
       "group": "Postoje a kultura",
       "unit": "%",
       "digits": 0,
@@ -1498,6 +1526,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "climate-action",
       "title": "Vlastní kroky pro klima",
+      "chartQuestion": "Kolik lidí za půl roku osobně přispělo k boji proti změně klimatu?",
       "group": "Postoje a kultura",
       "unit": "%",
       "digits": 0,
@@ -1561,6 +1590,7 @@ window.KVADRANTY_DATA = {
     {
       "id": "holiday-risk",
       "title": "Počasí při výběru dovolené",
+      "chartQuestion": "Kolik lidí při výběru dovolené zohledňuje extrémní počasí nebo požáry?",
       "group": "Postoje a kultura",
       "unit": "%",
       "digits": 0,
