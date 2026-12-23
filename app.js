@@ -1,0 +1,429 @@
+"use strict";
+
+const { countries, metrics } = window.KVADRANTY_DATA;
+const byId = (id) => document.getElementById(id);
+const xSelect = byId("metric-x");
+const ySelect = byId("metric-y");
+const countrySelect = byId("country");
+const plot = byId("plot");
+const dots = byId("dots");
+const tooltip = byId("tooltip");
+const countryCodes = Object.keys(countries).sort((a, b) => countries[a].localeCompare(countries[b], "cs"));
+const examples = [
+  ["graduates", "life-sat"],
+  ["ai", "climate-action"],
+  ["cars", "renewables"],
+  ["leaving-home", "restaurants"],
+  ["tourism", "culture-matters"]
+].filter((pair) => pair.every((id) => metrics.some((metric) => metric.id === id)));
+
+const numeral = new Intl.NumberFormat("cs", { maximumFractionDigits: 3 });
+const metricById = (id) => metrics.find((metric) => metric.id === id);
+const axisUnit = (metric) => metric.unit === "%" ? "p. b." : metric.unit;
+const difference = (value, reference) => Number((value - reference).toFixed(9));
+const valueLabel = (metric, value) => {
+  const decimals = Math.abs(value) < 1 ? Math.max(metric.digits, 2) : metric.digits;
+  return `${value.toLocaleString("cs", { maximumFractionDigits: decimals })} ${metric.unit}`;
+};
+const signed = (value) => value === 0 ? "0" : `${value > 0 ? "+" : "−"}${numeral.format(Math.abs(value))}`;
+const storageKey = "kvadranty.imports.v1";
+
+let selectedCountry = "CZ";
+let points = [];
+
+function element(tag, className, label) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (label !== undefined) node.textContent = label;
+  return node;
+}
+
+function populateSelects() {
+  const groups = new Map();
+  for (const metric of metrics) {
+    if (!groups.has(metric.group)) groups.set(metric.group, []);
+    groups.get(metric.group).push(metric);
+  }
+
+  for (const select of [xSelect, ySelect]) {
+    const current = select.value;
+    select.replaceChildren();
+    for (const [label, members] of groups) {
+      const group = element("optgroup");
+      group.label = label;
+      for (const metric of members) group.append(new Option(`${metric.title} · ${metric.year}`, metric.id));
+      select.append(group);
+    }
+    if (metricById(current)) select.value = current;
+  }
+}
+
+function choosePair(x, y) {
+  if (!metricById(x) || !metricById(y) || x === y) return;
+  xSelect.value = x;
+  ySelect.value = y;
+  render();
+}
+
+function chartScale(values) {
+  const maximum = Math.max(...values.map(Math.abs), 0.001);
+  const target = maximum * 1.10 / 3;
+  const power = 10 ** Math.floor(Math.log10(target));
+  const step = [1, 2, 2.5, 5, 10].find((candidate) => candidate * power >= target) * power;
+  return { max: step * 3, step };
+}
+
+function drawGrid(xScale, yScale) {
+  const grid = byId("grid");
+  grid.replaceChildren();
+  for (const [className, scale, direction] of [["v", xScale, 1], ["h", yScale, -1]]) {
+    for (let tick = -3; tick <= 3; tick++) {
+      const line = element("div", `grid-line ${className}${tick === 0 ? " zero" : ""}`);
+      line.style[className === "v" ? "left" : "top"] = `${(0.5 + direction * tick / 6) * 100}%`;
+      line.append(element("span", "tick", signed(Number((tick * scale.step).toPrecision(8)))));
+      grid.append(line);
+    }
+  }
+  grid.append(element("span", "origin"));
+}
+
+// Popisek zkusíme umístit do volného místa poblíž jeho bodu.
+function placeLabels() {
+  const { clientWidth: width, clientHeight: height } = plot;
+  if (!width || !height) return;
+  const positions = points.map((point) => ({ ...point, x: point.x * width, y: point.y * height }));
+  const occupied = positions.map(({ x, y }) => [x - 6, y - 6, x + 6, y + 6]);
+  positions.sort((a, b) => Number(b.code === selectedCountry) - Number(a.code === selectedCountry));
+  const offsets = [[7,-14], [7,3], [-24,-14], [-24,3], [8,-6], [-25,-6], [-8,-21], [-8,9]];
+  for (const { x, y, label } of positions) {
+    label.hidden = true;
+    for (const [dx, dy] of offsets) {
+      const left = x + dx;
+      const top = y + dy;
+      const right = left + 17;
+      const bottom = top + 12;
+      if (left < 0 || top < 0 || right > width || bottom > height) continue;
+      if (occupied.some(([l, t, r, b]) => left < r && right > l && top < b && bottom > t)) continue;
+      occupied.push([left, top, right, bottom]);
+      label.style.left = `${left}px`;
+      label.style.top = `${top}px`;
+      label.hidden = false;
+      break;
+    }
+  }
+}
+
+function showTooltip(point, xMetric, yMetric) {
+  tooltip.replaceChildren(
+    element("strong", null, countries[point.code]),
+    element("span", null, `X · ${valueLabel(xMetric, xMetric.values[point.code])}`),
+    element("span", null, `Y · ${valueLabel(yMetric, yMetric.values[point.code])}`)
+  );
+  tooltip.hidden = false;
+  const left = Math.min(point.x * plot.clientWidth + 12, plot.clientWidth - tooltip.offsetWidth - 3);
+  const top = Math.min(Math.max(3, point.y * plot.clientHeight - tooltip.offsetHeight - 8), plot.clientHeight - tooltip.offsetHeight - 3);
+  tooltip.style.left = `${Math.max(left, 3)}px`;
+  tooltip.style.top = `${top}px`;
+}
+
+function drawPoints(xMetric, yMetric, xScale, yScale) {
+  dots.replaceChildren();
+  tooltip.hidden = true;
+  points = countryCodes.map((code) => {
+    const x = 0.5 + difference(xMetric.values[code], xMetric.reference) / xScale.max / 2;
+    const y = 0.5 - difference(yMetric.values[code], yMetric.reference) / yScale.max / 2;
+    const button = element("button", "dot");
+    button.type = "button";
+    button.style.left = `${x * 100}%`;
+    button.style.top = `${y * 100}%`;
+    button.setAttribute("aria-label", `${countries[code]}, X ${valueLabel(xMetric, xMetric.values[code])}, Y ${valueLabel(yMetric, yMetric.values[code])}`);
+    const label = element("span", "dot-label", code);
+    label.setAttribute("aria-hidden", "true");
+    const point = { code, x, y, button, label };
+    const open = () => showTooltip(point, xMetric, yMetric);
+    const close = () => { tooltip.hidden = true; };
+    button.addEventListener("pointerenter", open);
+    button.addEventListener("pointerleave", close);
+    button.addEventListener("focus", open);
+    button.addEventListener("blur", close);
+    button.addEventListener("click", () => selectCountry(code));
+    dots.append(button, label);
+    return point;
+  });
+  selectCountry(selectedCountry);
+}
+
+function selectCountry(code) {
+  selectedCountry = code;
+  const x = metricById(xSelect.value);
+  const y = metricById(ySelect.value);
+  countrySelect.value = code;
+  byId("country-name").textContent = countries[code];
+  byId("country-code").textContent = code;
+  for (const point of points) {
+    const selected = point.code === code;
+    point.button.setAttribute("aria-pressed", String(selected));
+    point.label.classList.toggle("selected", selected);
+  }
+  byId("country-values").replaceChildren(...[x, y].map((metric) => {
+    const row = element("div", "country-metric");
+    const value = metric.values[code];
+    const delta = difference(value, metric.reference);
+    const referenceName = metric.referenceKind === "official" ? "EU‑27" : "průměr zemí";
+    row.append(
+      element("span", null, metric.title),
+      element("strong", null, valueLabel(metric, value)),
+      element("small", null, `${signed(delta)} ${axisUnit(metric)} vůči hodnotě „${referenceName}“`)
+    );
+    return row;
+  }));
+  placeLabels();
+}
+
+function correlation(x, y) {
+  const average = (values) => values.reduce((total, value) => total + value, 0) / values.length;
+  const xs = countryCodes.map((code) => x.values[code]);
+  const ys = countryCodes.map((code) => y.values[code]);
+  const avgX = average(xs);
+  const avgY = average(ys);
+  let cross = 0;
+  let squareX = 0;
+  let squareY = 0;
+  for (let i = 0; i < xs.length; i++) {
+    const dx = xs[i] - avgX;
+    const dy = ys[i] - avgY;
+    cross += dx * dy;
+    squareX += dx ** 2;
+    squareY += dy ** 2;
+  }
+  const denominator = Math.sqrt(squareX * squareY);
+  if (denominator === 0) return "Pearsonovo r = —";
+  const coefficient = Number((cross / denominator).toFixed(2));
+  return `Pearsonovo r = ${coefficient.toLocaleString("cs", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function updateSources(x, y) {
+  const sources = [x, y].map((metric, i) => {
+    const source = element("div", "source");
+    const link = element("a", null, [metric.source.name, metric.source.code].filter(Boolean).join(" · "));
+    link.href = metric.source.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const reference = metric.referenceKind === "official" ? "Oficiální hodnota EU‑27" : "Prostý průměr 27 zemí";
+    source.append(
+      element("strong", null, `${i === 0 ? "X" : "Y"} · ${metric.title} · ${metric.year}${metric.imported ? " · import" : ""}`),
+      element("p", null, metric.description),
+      element("p", null, `${reference} = ${valueLabel(metric, metric.reference)}`),
+      link
+    );
+    if (metric.source.query) source.append(element("p", "source-query", metric.source.query));
+    return source;
+  });
+  byId("sources").replaceChildren(...sources);
+}
+
+function updateTable(x, y) {
+  const table = byId("value-table");
+  const heading = element("thead");
+  const headRow = element("tr");
+  for (const label of ["Země", `${x.title} (${x.unit})`, `${y.title} (${y.unit})`]) {
+    const th = element("th", null, label);
+    th.scope = "col";
+    headRow.append(th);
+  }
+  heading.append(headRow);
+
+  const body = element("tbody");
+  for (const code of countryCodes) {
+    const row = element("tr");
+    const cell = element("th", null, countries[code]);
+    cell.scope = "row";
+    row.append(cell, element("td", null, numeral.format(x.values[code])), element("td", null, numeral.format(y.values[code])));
+    body.append(row);
+  }
+  table.replaceChildren(element("caption", null, "Původní hodnoty ze zdrojů"), heading, body);
+}
+
+function updateUrl(x, y) {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (params.get("x") === x.id && params.get("y") === y.id) return;
+  try {
+    history.replaceState(null, "", `#${new URLSearchParams({ x: x.id, y: y.id })}`);
+  } catch {
+    // Některé režimy prohlížeče změnu místní adresy omezují.
+  }
+}
+
+function render() {
+  const x = metricById(xSelect.value);
+  const y = metricById(ySelect.value);
+  if (!x || !y || x === y) return;
+  for (const option of xSelect.options) option.disabled = option.value === y.id;
+  for (const option of ySelect.options) option.disabled = option.value === x.id;
+
+  byId("chart-x").textContent = x.title;
+  byId("chart-y").textContent = y.title;
+  byId("chart-meta").textContent = x.year === y.year ? `Data za rok ${x.year}` : `X · ${x.year} / Y · ${y.year}`;
+  byId("country-count").textContent = `${countryCodes.length} zemí EU`;
+  byId("data-count").textContent = `${metrics.length} ukazatelů v nabídce`;
+  byId("axis-title-x").textContent = `${x.title} · ${axisUnit(x)}`;
+  byId("axis-title-y").textContent = `${y.title} · ${axisUnit(y)}`;
+  byId("origin-label").textContent = x.referenceKind === y.referenceKind
+    ? (x.referenceKind === "official" ? "hodnota EU‑27" : "prostý průměr 27 zemí")
+    : "hodnota EU‑27 / průměr zemí podle osy";
+  byId("correlation").textContent = correlation(x, y);
+
+  const xScale = chartScale(countryCodes.map((code) => difference(x.values[code], x.reference)));
+  const yScale = chartScale(countryCodes.map((code) => difference(y.values[code], y.reference)));
+  drawGrid(xScale, yScale);
+  drawPoints(x, y, xScale, yScale);
+  updateSources(x, y);
+  updateTable(x, y);
+  updateUrl(x, y);
+  for (const button of byId("presets").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.x === x.id && button.dataset.y === y.id));
+  }
+}
+
+function csvCell(value) {
+  let text = String(value);
+  // Text z importovaného ukazatele má v tabulkovém editoru zůstat textem.
+  if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+
+function downloadCsv() {
+  const x = metricById(xSelect.value);
+  const y = metricById(ySelect.value);
+  const table = [
+    ["Kód", "Země", `${x.title} (${x.unit}, ${x.year})`, `${y.title} (${y.unit}, ${y.year})`],
+    ...countryCodes.map((code) => [code, countries[code], x.values[code], y.values[code]]),
+    ["", x.referenceKind === "official" ? "Hodnota EU-27 (X)" : "Průměr zemí (X)", x.reference, ""],
+    ["", y.referenceKind === "official" ? "Hodnota EU-27 (Y)" : "Průměr zemí (Y)", "", y.reference]
+  ];
+  const csv = table.map((row) => row.map((cell) => {
+    if (typeof cell === "number") return String(cell).replace(".", ",");
+    return csvCell(cell);
+  }).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  const link = element("a");
+  link.href = url;
+  link.download = `kvadranty-${x.id}-${y.id}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function verifyImport(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Soubor musí obsahovat jeden ukazatel ve formátu JSON.");
+  const { id, title, description, source, values, year, unit, reference, referenceKind } = input;
+  const textOk = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
+  if (!textOk(id, 55) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error("ID může obsahovat malá písmena, číslice a pomlčky.");
+  if (!textOk(title, 55) || !textOk(unit, 24) || !textOk(description, 700) || !Number.isInteger(year) || year < 1900 || year > 2100) {
+    throw new Error("Vyplňte název, jednotku, popis a čtyřmístný rok.");
+  }
+  if (!source || !textOk(source.name, 120) || !textOk(source.url, 1000) || !URL.canParse(source.url) || new URL(source.url).protocol !== "https:") {
+    throw new Error("Doplňte jméno zdroje a platný odkaz HTTPS.");
+  }
+  const validNumber = (value) => Number.isFinite(value) && Math.abs(value) <= 1e12;
+  if (!values || Object.keys(values).length !== countryCodes.length || countryCodes.some((code) => !validNumber(values[code]))) {
+    throw new Error("Soubor musí obsahovat číselnou hodnotu pro každou z 27 zemí. Pro Řecko použijte GR.");
+  }
+  if (referenceKind === "official" && !validNumber(reference)) {
+    throw new Error("Pro oficiální střed EU‑27 doplňte číselnou referenční hodnotu.");
+  }
+  const isOfficial = referenceKind === "official";
+  const calculatedMean = countryCodes.reduce((sum, code) => sum + values[code], 0) / countryCodes.length;
+  return {
+    id, title, description, year, unit, values, group: "Vlastní ukazatele",
+    digits: Number.isInteger(input.digits) && input.digits >= 0 && input.digits <= 3 ? input.digits : 1,
+    source: { name: source.name, url: source.url },
+    reference: isOfficial ? reference : calculatedMean,
+    referenceKind: isOfficial ? "official" : "mean",
+    imported: true
+  };
+}
+
+function restoreImports() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    for (const entry of saved) {
+      const imported = verifyImport(entry);
+      if (!metricById(imported.id)) metrics.push(imported);
+    }
+  } catch {
+    // Nedostupné nebo poškozené úložiště nemá bránit otevření základních dat.
+  }
+}
+
+async function importFile(event) {
+  const file = event.target.files[0];
+  const status = byId("import-status");
+  if (!file) return;
+  try {
+    if (file.size > 20000) throw new Error("Velikost souboru může být nejvýše 20 kB.");
+    let input;
+    try {
+      input = JSON.parse(await file.text());
+    } catch {
+      throw new Error("Soubor neobsahuje platný JSON.");
+    }
+    const imported = verifyImport(input);
+    if (metricById(imported.id)) throw new Error(`Ukazatel s ID „${imported.id}“ už je v nabídce.`);
+    const y = ySelect.value;
+    metrics.push(imported);
+    populateSelects();
+    choosePair(imported.id, y);
+    let note = "";
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(metrics.filter((metric) => metric.imported)));
+    } catch {
+      note = " V tomto prohlížeči zůstane do zavření stránky.";
+    }
+    status.textContent = `„${imported.title}“ je na ose X.${note}`;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    event.target.value = "";
+  }
+}
+
+restoreImports();
+populateSelects();
+for (const code of countryCodes) countrySelect.append(new Option(countries[code], code));
+for (const [x, y] of examples) {
+  const button = element("button");
+  button.type = "button";
+  button.dataset.x = x;
+  button.dataset.y = y;
+  button.append(metricById(x).title, element("b", null, "×"), metricById(y).title);
+  button.addEventListener("click", () => choosePair(x, y));
+  byId("presets").append(button);
+}
+
+const defaultPair = ["graduates", metricById("culture-matters") ? "culture-matters" : "life-sat"];
+function applyUrlPair() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const x = params.get("x");
+  const y = params.get("y");
+  if (x !== y && metricById(x) && metricById(y)) choosePair(x, y);
+  else if (!xSelect.value || xSelect.value === ySelect.value) choosePair(...defaultPair);
+}
+applyUrlPair();
+window.addEventListener("hashchange", applyUrlPair);
+xSelect.addEventListener("change", render);
+ySelect.addEventListener("change", render);
+countrySelect.addEventListener("change", () => selectCountry(countrySelect.value));
+byId("swap").addEventListener("click", () => choosePair(ySelect.value, xSelect.value));
+byId("random").addEventListener("click", () => {
+  const alternatives = metrics.filter((metric) => metric.id !== xSelect.value || metrics.length === 2);
+  const x = alternatives[Math.floor(Math.random() * alternatives.length)].id;
+  const second = metrics.filter((metric) => metric.id !== x && (x !== ySelect.value || metric.id !== xSelect.value || metrics.length === 2));
+  const y = second[Math.floor(Math.random() * second.length)].id;
+  choosePair(x, y);
+});
+byId("csv").addEventListener("click", downloadCsv);
+byId("import-file").addEventListener("change", importFile);
+new ResizeObserver(() => {
+  tooltip.hidden = true;
+  placeLabels();
+}).observe(plot);
