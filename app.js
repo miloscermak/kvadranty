@@ -30,6 +30,7 @@ const storageKey = "kvadranty.imports.v1";
 
 let selectedCountry = "CZ";
 let points = [];
+let urlUpdate;
 
 function element(tag, className, label) {
   const node = document.createElement(tag);
@@ -173,7 +174,7 @@ function selectCountry(code) {
     row.append(
       element("span", null, metric.title),
       element("strong", null, valueLabel(metric, value)),
-      element("small", null, `${signed(delta)} ${axisUnit(metric)} vůči hodnotě „${referenceName}“`)
+      element("small", null, `${signed(delta)} ${axisUnit(metric)} oproti ${referenceName}`)
     );
     return row;
   }));
@@ -245,13 +246,17 @@ function updateTable(x, y) {
 }
 
 function updateUrl(x, y) {
-  const params = new URLSearchParams(location.hash.slice(1));
-  if (params.get("x") === x.id && params.get("y") === y.id) return;
-  try {
-    history.replaceState(null, "", `#${new URLSearchParams({ x: x.id, y: y.id })}`);
-  } catch {
-    // Některé režimy prohlížeče změnu místní adresy omezují.
-  }
+  clearTimeout(urlUpdate);
+  urlUpdate = setTimeout(() => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (params.get("x") === x.id && params.get("y") === y.id) return;
+    if (location.hash === "#data" || location.hash === "#graf") return;
+    try {
+      history.replaceState(null, "", `#${new URLSearchParams({ x: x.id, y: y.id })}`);
+    } catch {
+      // Některé režimy prohlížeče změnu místní adresy omezují.
+    }
+  }, 100);
 }
 
 function render() {
