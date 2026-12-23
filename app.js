@@ -96,22 +96,24 @@ function drawGrid(xScale, yScale) {
   plot.style.setProperty("--reference-y", `${100 * (1 - yScale.position(yScale.reference))}%`);
   for (const [className, axis, scale] of [["v", "x", xScale], ["h", "y", yScale]]) {
     const horizontal = axis === "x";
-    const referencePosition = scale.position(scale.reference);
-    const addLine = (value, isReference = false) => {
+    const addLine = (value, isReference = false, showLabel = true) => {
       const ratio = scale.position(value);
       const line = element("div", `grid-line ${className} axis-tone-${axis}${isReference ? " reference-line" : ""}`);
       line.style[horizontal ? "left" : "top"] = `${100 * (horizontal ? ratio : 1 - ratio)}%`;
-      const formatter = Math.abs(value) >= 10000 && scale.step >= 100 ? compactNumeral : scale.format;
-      const unit = scale.unit === "%" ? " %" : "";
-      line.append(element("span", "tick", `${formatter.format(value)}${unit}`));
+      if (showLabel) {
+        const formatter = Math.abs(value) >= 10000 && scale.step >= 100 ? compactNumeral : scale.format;
+        const unit = scale.unit === "%" ? " %" : "";
+        line.append(element("span", "tick", `${formatter.format(value)}${unit}`));
+      }
       grid.append(line);
     };
 
+    // Popisek reference může nahradit blízkou značku, jinak zůstane číselná stupnice pravidelná.
+    const nearest = scale.ticks.find((tick) => Math.abs(tick - scale.reference) <= scale.step * 0.3);
     for (const tick of scale.ticks) {
-      // U referenční čáry necháme místo pro popisek hodnoty EU‑27.
-      if (Math.abs(scale.position(tick) - referencePosition) >= (horizontal ? 0.11 : 0.06)) addLine(tick);
+      if (tick !== nearest) addLine(tick);
     }
-    addLine(scale.reference, true);
+    addLine(scale.reference, true, nearest !== undefined);
   }
   grid.append(element("span", "origin"));
 }

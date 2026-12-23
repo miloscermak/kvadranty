@@ -32,7 +32,7 @@ window.KVADRANTY_DATA = {
   "metrics": [
     {
       "id": "graduates",
-      "title": "Vysokoškoláci ve věku 25–34 let",
+      "title": "Vysokoškoláci 25–34 let",
       "chartQuestion": "Kolik lidí ve věku 25–34 let má vysokoškolské vzdělání?",
       "group": "Vzdělání a práce",
       "unit": "%",
