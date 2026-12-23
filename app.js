@@ -19,7 +19,8 @@ const examples = [
 
 const numeral = new Intl.NumberFormat("cs", { maximumFractionDigits: 3 });
 const metricById = (id) => metrics.find((metric) => metric.id === id);
-const axisUnit = (metric) => metric.unit === "%" ? "p. b." : metric.unit;
+const differenceUnit = (metric) => metric.unit === "%" ? "p. b." : metric.unit;
+const compactNumeral = new Intl.NumberFormat("cs", { notation: "compact", maximumFractionDigits: 2 });
 const difference = (value, reference) => Number((value - reference).toFixed(9));
 const valueLabel = (metric, value) => {
   const decimals = Math.abs(value) < 1 ? Math.max(metric.digits, 2) : metric.digits;
@@ -66,24 +67,51 @@ function choosePair(x, y) {
   render();
 }
 
-function chartScale(values) {
-  const maximum = Math.max(...values.map(Math.abs), 0.001) * 1.10;
-  const power = 10 ** Math.floor(Math.log10(maximum / 4));
-  const step = [1, 2, 2.5, 5, 10].find((candidate) => candidate * power >= maximum / 5) * power;
-  const count = Math.ceil(maximum / step);
-  return { max: count * step, step, count };
+function chartScale(metric) {
+  const values = [...Object.values(metric.values), metric.reference];
+  const lowest = Math.min(...values);
+  const highest = Math.max(...values);
+  const distance = Math.max(metric.reference - lowest, highest - metric.reference);
+  const padding = distance > 0
+    ? Math.max(distance * 1.08, 1e-8, Math.abs(metric.reference) * Number.EPSILON * 16)
+    : Math.max(Math.abs(metric.reference) * 0.03, 0.05);
+  const ceiling = metric.unit === "%" && highest <= 100 && lowest >= 0 ? 100 : Infinity;
+  const min = Math.max(lowest >= 0 ? 0 : -Infinity, metric.reference - padding);
+  const max = Math.min(ceiling, metric.reference + padding);
+  const target = (max - min) / 8;
+  const power = 10 ** Math.floor(Math.log10(target));
+  const step = [1, 2, 2.5, 5, 10].find((candidate) => candidate * power >= target * 0.75) * power;
+  const start = Math.ceil(min / step);
+  const end = Math.floor(max / step);
+  const position = (value) => (value - min) / (max - min);
+  const ticks = Array.from({ length: end - start + 1 }, (_, index) => (start + index) * step);
+  const format = new Intl.NumberFormat("cs", { maximumFractionDigits: Math.max(3, -Math.floor(Math.log10(step)) + 1) });
+  return { position, ticks, step, format, reference: metric.reference, unit: metric.unit };
 }
 
 function drawGrid(xScale, yScale) {
   const grid = byId("grid");
   grid.replaceChildren();
-  for (const [className, axis, scale, direction] of [["v", "x", xScale, 1], ["h", "y", yScale, -1]]) {
-    for (let tick = -scale.count; tick <= scale.count; tick++) {
-      const line = element("div", `grid-line ${className} axis-tone-${axis}${tick === 0 ? " zero" : ""}`);
-      line.style[className === "v" ? "left" : "top"] = `${(0.5 + direction * tick / (2 * scale.count)) * 100}%`;
-      line.append(element("span", "tick", signed(Number((tick * scale.step).toPrecision(8)))));
+  plot.style.setProperty("--reference-x", `${100 * xScale.position(xScale.reference)}%`);
+  plot.style.setProperty("--reference-y", `${100 * (1 - yScale.position(yScale.reference))}%`);
+  for (const [className, axis, scale] of [["v", "x", xScale], ["h", "y", yScale]]) {
+    const horizontal = axis === "x";
+    const referencePosition = scale.position(scale.reference);
+    const addLine = (value, isReference = false) => {
+      const ratio = scale.position(value);
+      const line = element("div", `grid-line ${className} axis-tone-${axis}${isReference ? " reference-line" : ""}`);
+      line.style[horizontal ? "left" : "top"] = `${100 * (horizontal ? ratio : 1 - ratio)}%`;
+      const formatter = Math.abs(value) >= 10000 && scale.step >= 100 ? compactNumeral : scale.format;
+      const unit = scale.unit === "%" ? " %" : "";
+      line.append(element("span", "tick", `${formatter.format(value)}${unit}`));
       grid.append(line);
+    };
+
+    for (const tick of scale.ticks) {
+      // U referenční čáry necháme místo pro popisek hodnoty EU‑27.
+      if (Math.abs(scale.position(tick) - referencePosition) >= (horizontal ? 0.11 : 0.06)) addLine(tick);
     }
+    addLine(scale.reference, true);
   }
   grid.append(element("span", "origin"));
 }
@@ -131,8 +159,8 @@ function drawPoints(xMetric, yMetric, xScale, yScale) {
   dots.replaceChildren();
   tooltip.hidden = true;
   points = countryCodes.map((code) => {
-    const x = 0.5 + difference(xMetric.values[code], xMetric.reference) / xScale.max / 2;
-    const y = 0.5 - difference(yMetric.values[code], yMetric.reference) / yScale.max / 2;
+    const x = xScale.position(xMetric.values[code]);
+    const y = 1 - yScale.position(yMetric.values[code]);
     const button = element("button", "dot");
     button.type = "button";
     button.style.left = `${x * 100}%`;
@@ -174,7 +202,7 @@ function selectCountry(code) {
     row.append(
       element("span", null, metric.title),
       element("strong", null, valueLabel(metric, value)),
-      element("small", null, `${signed(delta)} ${axisUnit(metric)} oproti ${referenceName}`)
+      element("small", null, `${signed(delta)} ${differenceUnit(metric)} oproti ${referenceName}`)
     );
     return row;
   }));
@@ -391,23 +419,25 @@ function render() {
   for (const option of xSelect.options) option.disabled = option.value === y.id;
   for (const option of ySelect.options) option.disabled = option.value === x.id;
 
-  byId("chart-x").textContent = x.title;
-  byId("chart-y").textContent = y.title;
+  byId("chart-x").textContent = x.chartQuestion || x.title;
+  byId("chart-y").textContent = y.chartQuestion || y.title;
   byId("chart-meta").textContent = x.year === y.year ? `Data za rok ${x.year}` : `X · ${x.year} / Y · ${y.year}`;
   byId("country-count").textContent = `${countryCodes.length} zemí EU`;
   byId("data-count").textContent = `${metrics.length} ukazatelů v nabídce`;
-  byId("plot-frame").setAttribute("aria-label", `Bodový graf. Vodorovná osa X: ${x.title}, ${axisUnit(x)}. Svislá osa Y: ${y.title}, ${axisUnit(y)}. Země lze procházet klávesou Tab.`);
-  byId("axis-title-x").textContent = `X · ${x.title} (${axisUnit(x)})`;
-  byId("axis-title-y").textContent = `Y · ${y.title} (${axisUnit(y)})`;
-  byId("unit-note").textContent = [x, y].some((metric) => metric.unit === "%")
-    ? "p. b. = procentní body" : "Osy ukazují odchylku od středu";
-  byId("origin-label").textContent = x.referenceKind === y.referenceKind
-    ? (x.referenceKind === "official" ? "hodnota EU‑27" : "prostý průměr 27 zemí")
-    : "hodnota EU‑27 / průměr zemí podle osy";
+  byId("plot-frame").setAttribute("aria-label", `Bodový graf. Vodorovná osa X: ${x.title}, ${x.unit}. Svislá osa Y: ${y.title}, ${y.unit}. Země lze procházet klávesou Tab.`);
+  byId("axis-title-x").textContent = `X · ${x.title} (${x.unit})`;
+  byId("axis-title-y").textContent = `Y · ${y.title} (${y.unit})`;
+  const sameReference = x.referenceKind === y.referenceKind;
+  byId("origin-label").textContent = sameReference ? `Průsečík · ${referenceLabel(x)}` : "Průsečík";
+  for (const [axis, metric] of [["x", x], ["y", y]]) {
+    const value = `${numeral.format(metric.reference)} ${metric.unit}`;
+    const source = sameReference ? "" : `${referenceLabel(metric)} · `;
+    byId(`origin-${axis}`).textContent = `${axis.toUpperCase()} ${source}${value}`;
+  }
   byId("correlation").textContent = correlation(x, y);
 
-  const xScale = chartScale(countryCodes.map((code) => difference(x.values[code], x.reference)));
-  const yScale = chartScale(countryCodes.map((code) => difference(y.values[code], y.reference)));
+  const xScale = chartScale(x);
+  const yScale = chartScale(y);
   drawGrid(xScale, yScale);
   byId("rankings").replaceChildren(buildRanking(x, "x"), buildRanking(y, "y"));
   drawPoints(x, y, xScale, yScale);
@@ -465,11 +495,14 @@ function verifyImportedSurvey(survey) {
 
 function verifyImport(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Soubor musí obsahovat jeden ukazatel ve formátu JSON.");
-  const { id, title, description, source, values, year, unit, reference, referenceKind } = input;
+  const { id, title, chartQuestion, description, source, values, year, unit, reference, referenceKind } = input;
   const textOk = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
   if (!textOk(id, 55) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) throw new Error("ID může obsahovat malá písmena, číslice a pomlčky.");
   if (!textOk(title, 55) || !textOk(unit, 24) || !textOk(description, 700) || !Number.isInteger(year) || year < 1900 || year > 2100) {
     throw new Error("Vyplňte název, jednotku, popis a čtyřmístný rok.");
+  }
+  if (chartQuestion !== undefined && !textOk(chartQuestion, 150)) {
+    throw new Error("Otázka v nadpisu grafu může mít nejvýše 150 znaků.");
   }
   if (!source || !textOk(source.name, 120) || !textOk(source.url, 1000) || !URL.canParse(source.url) || new URL(source.url).protocol !== "https:") {
     throw new Error("Doplňte jméno zdroje a platný odkaz HTTPS.");
@@ -484,7 +517,7 @@ function verifyImport(input) {
   const isOfficial = referenceKind === "official";
   const calculatedMean = countryCodes.reduce((sum, code) => sum + values[code], 0) / countryCodes.length;
   return {
-    id, title, description, year, unit, values, group: "Vlastní ukazatele",
+    id, title, chartQuestion, description, year, unit, values, group: "Vlastní ukazatele",
     digits: Number.isInteger(input.digits) && input.digits >= 0 && input.digits <= 3 ? input.digits : 1,
     source: { name: source.name, url: source.url },
     reference: isOfficial ? reference : calculatedMean,

@@ -13,7 +13,7 @@ V `datasets.js` je 30 ukazatelů za roky 2024–2025. Každý obsahuje všech 27
 - [Eurobarometr 565 o změně klimatu](https://data.europa.eu/data/datasets/s3472_103_2_sp565_eng)
 - [Souhrnná hodnota EU‑27 pro plodnost](https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20260306-1)
 
-Souřadnice bodu jsou hodnoty země minus referenční hodnoty obou os. U vestavěných ukazatelů máme oficiální agregát EU‑27. Vlastní ukazatel bez oficiálního agregátu dostane prostý průměr zemí, označený u zdroje. Osy mají vlastní měřítka. U procentních podílů jsou odchylky vyjádřené v procentních bodech. Pearsonovo *r* počítáme z hodnot jednotlivých zemí se stejnou vahou.
+Souřadnice bodu jsou původní hodnoty země. Referenční hodnoty obou os protínají graf a vymezují čtyři kvadranty. U vestavěných ukazatelů máme oficiální agregát EU‑27. Vlastní ukazatel bez oficiálního agregátu dostane prostý průměr zemí, označený u zdroje. Osy mají vlastní měřítka a jednotky. U procentních podílů vidíte na ose procenta a v detailu země odchylku v procentních bodech. Pearsonovo *r* počítáme z hodnot jednotlivých zemí se stejnou vahou.
 
 ## Přidání vlastního ukazatele
 
@@ -25,6 +25,7 @@ Příklad vychází z publikovaných údajů o umělecké tvorbě. Vlastnímu uk
 {
   "id": "ukazka-tvorba",
   "title": "Umělecké činnosti",
+  "chartQuestion": "Kolik lidí se v posledním roce věnovalo umění?",
   "description": "Podíl respondentů, kteří se za posledních 12 měsíců věnovali alespoň jedné z dotazovaných uměleckých činností.",
   "year": 2025,
   "unit": "%",

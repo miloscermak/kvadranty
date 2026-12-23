@@ -34,15 +34,15 @@
     <section class="workspace" id="graf" aria-label="Srovnání dvou ukazatelů">
       <div class="chart-card">
         <div class="chart-header">
-          <div class="chart-title">
-            <h2>
-              <span class="chart-metric axis-tone-x"><span class="axis-badge badge-x">X</span> <span id="chart-x"></span></span>
-              <span class="title-times" aria-hidden="true">×</span>
-              <span class="chart-metric axis-tone-y"><span class="axis-badge badge-y">Y</span> <span id="chart-y"></span></span>
-            </h2>
+          <h2 class="chart-title">
+            <span class="chart-metric axis-tone-x"><span class="axis-badge badge-x">X</span> <span id="chart-x"></span></span>
+            <span class="title-times" aria-hidden="true">×</span>
+            <span class="chart-metric axis-tone-y"><span class="axis-badge badge-y">Y</span> <span id="chart-y"></span></span>
+          </h2>
+          <div class="chart-context">
             <p id="chart-meta"></p>
+            <div class="country-count" id="country-count"></div>
           </div>
-          <div class="country-count" id="country-count"></div>
         </div>
 
         <div class="plot-frame" id="plot-frame" role="group" aria-label="Bodový graf. Země lze procházet klávesou Tab.">
@@ -56,8 +56,11 @@
           <div class="axis-title axis-x" id="axis-title-x" aria-hidden="true"></div>
         </div>
         <div class="chart-foot">
-          <span><span class="origin-key" aria-hidden="true">⊕</span> <strong>0,0</strong> = <span id="origin-label">hodnota EU‑27</span></span>
-          <span id="unit-note"></span>
+          <div class="origin-summary">
+            <span><span class="origin-key" aria-hidden="true">⊕</span> <strong id="origin-label"></strong></span>
+            <span class="origin-value origin-x" id="origin-x"></span>
+            <span class="origin-value origin-y" id="origin-y"></span>
+          </div>
           <a class="chart-jump" href="#zebricky">Žebříčky ↓</a>
           <span title="Pearsonovo r popisuje lineární souvislost mezi hodnotami zemí." id="correlation"></span>
         </div>
@@ -114,7 +117,7 @@
     <section id="data" class="data-section" aria-label="Zdroje, metodika a tabulka">
       <details>
         <summary>Jak číst graf <span id="data-count"></span></summary>
-        <p>Každý bod představuje jednu zemi. Souřadnice vzniknou odečtením referenční hodnoty EU‑27 od hodnoty země. Podíly se proto na osách zobrazují v procentních bodech. Pravá strana a horní polovina grafu znamenají vyšší hodnoty než referenční hodnota.</p>
+        <p>Každý bod představuje jednu zemi a jeho souřadnice jsou přímo hodnoty obou ukazatelů. Průsečík dělících čar označuje referenční hodnoty obou os. Napravo od svislé čáry je hodnota X vyšší než její reference, nad vodorovnou čarou je vyšší hodnota Y.</p>
         <p>Používáme oficiální agregát EU‑27. Pokud ho zdroj neuvádí, střed tvoří prostý průměr 27 zemí. U každé osy uvádíme definici, rok, zdroj i typ referenční hodnoty. Pearsonovo <i>r</i> měří lineární souvislost mezi zeměmi. Samo o sobě neříká nic o příčině ani o souvislosti u jednotlivých lidí.</p>
       </details>
       <details id="table-details">
