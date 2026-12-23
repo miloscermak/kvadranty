@@ -78,8 +78,8 @@ nav { display: flex; align-items: center; gap: 28px; font-size: 13px; font-weigh
 nav a { text-decoration: none; }
 nav a:hover, .wordmark:hover { color: var(--green); text-decoration: underline; text-underline-offset: 4px; }
 
-.intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-block: 34px 32px; }
-.intro h1 { font: 400 clamp(88px, 13vw, 154px)/.8 var(--serif); letter-spacing: -.047em; margin: 0 0 15px; }
+.intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-block: 31px 27px; }
+.intro h1 { font: 400 clamp(88px, 13vw, 143px)/.8 var(--serif); letter-spacing: -.047em; margin: 0 0 15px; }
 .intro h1 span { color: var(--green); }
 .intro p { margin: 0; }
 .intro > div > p { font: 400 clamp(25px, 4vw, 41px)/1.08 var(--serif); }
@@ -94,7 +94,7 @@ nav a:hover, .wordmark:hover { color: var(--green); text-decoration: underline; 
 .title-times { color: var(--green); margin-inline: .2em; }
 .chart-title p { color: var(--muted); font-size: 12px; margin: 0; }
 .country-count { flex: none; border: 1px solid var(--line); border-radius: 100px; padding: 4px 9px; color: var(--muted); font-weight: 650; font-size: 11px; }
-.plot-frame { height: clamp(320px, 36vw, 490px); position: relative; margin-bottom: 1px; }
+.plot-frame { height: clamp(320px, 34vw, 427px); position: relative; margin-bottom: 1px; }
 .plot { position: absolute; inset: 7px 12px 57px 58px; border: 1px solid #d5d9cd; }
 .quadrants { position: absolute; inset: 0; pointer-events: none; background: conic-gradient(from 0deg, #e1ebdf 0 25%, #f6eee0 25% 50%, #f1e6df 50% 75%, #f2f2e6 75% 100%); }
 .axis-title { position: absolute; color: #414940; font-weight: 650; font-size: 12px; line-height: 1; text-align: center; }
@@ -172,6 +172,7 @@ details p { max-width: 71ch; color: var(--muted); font-size: 13px; }
 .source { background: var(--white); border-radius: 7px; padding: 9px 12px; font-size: 13px; }
 .source p { margin: 4px 0; }
 .source a { color: var(--dark-green); text-underline-offset: 2px; }
+.source-query { overflow-wrap: anywhere; }
 .table-actions { margin-block: 10px; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }

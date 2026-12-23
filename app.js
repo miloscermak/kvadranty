@@ -66,20 +66,20 @@ function choosePair(x, y) {
 }
 
 function chartScale(values) {
-  const maximum = Math.max(...values.map(Math.abs), 0.001);
-  const target = maximum * 1.10 / 3;
-  const power = 10 ** Math.floor(Math.log10(target));
-  const step = [1, 2, 2.5, 5, 10].find((candidate) => candidate * power >= target) * power;
-  return { max: step * 3, step };
+  const maximum = Math.max(...values.map(Math.abs), 0.001) * 1.10;
+  const power = 10 ** Math.floor(Math.log10(maximum / 4));
+  const step = [1, 2, 2.5, 5, 10].find((candidate) => candidate * power >= maximum / 5) * power;
+  const count = Math.ceil(maximum / step);
+  return { max: count * step, step, count };
 }
 
 function drawGrid(xScale, yScale) {
   const grid = byId("grid");
   grid.replaceChildren();
   for (const [className, scale, direction] of [["v", xScale, 1], ["h", yScale, -1]]) {
-    for (let tick = -3; tick <= 3; tick++) {
+    for (let tick = -scale.count; tick <= scale.count; tick++) {
       const line = element("div", `grid-line ${className}${tick === 0 ? " zero" : ""}`);
-      line.style[className === "v" ? "left" : "top"] = `${(0.5 + direction * tick / 6) * 100}%`;
+      line.style[className === "v" ? "left" : "top"] = `${(0.5 + direction * tick / (2 * scale.count)) * 100}%`;
       line.append(element("span", "tick", signed(Number((tick * scale.step).toPrecision(8)))));
       grid.append(line);
     }
@@ -169,7 +169,7 @@ function selectCountry(code) {
     const row = element("div", "country-metric");
     const value = metric.values[code];
     const delta = difference(value, metric.reference);
-    const referenceName = metric.referenceKind === "official" ? "EU‑27" : "průměr zemí";
+    const referenceName = metric.referenceKind === "official" ? "EU‑27" : "průměru 27 zemí";
     row.append(
       element("span", null, metric.title),
       element("strong", null, valueLabel(metric, value)),
