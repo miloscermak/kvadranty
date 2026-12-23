@@ -177,7 +177,7 @@ window.KVADRANTY_DATA = {
         "SE": 42.01
       },
       "survey": {
-        "question": "Použil/a jste v posledních třech měsících nástroje generativní AI (například ChatGPT, Copilot, Gemini, LLaMA, Midjourney, Claude) k tvorbě obsahu, jako jsou texty, obrázky, programový kód nebo videa?",
+        "question": "Použil/a jste v posledních třech měsících nástroje generativní AI (například ChatGPT, Copilot, Gemini, LLaMA, Midjourney, DALL‑E) k tvorbě obsahu, jako jsou texty, obrázky, programový kód nebo videa?",
         "answers": [
           "Ano",
           "Ne"
@@ -186,8 +186,8 @@ window.KVADRANTY_DATA = {
         "included": [
           0
         ],
-        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true#page=23",
-        "label": "Vzorový dotazník Eurostatu 2025, český překlad"
+        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true&t=1765876491452#page=228",
+        "label": "Vzorový dotazník Eurostatu 2025, B5 · český překlad"
       }
     },
     {
@@ -248,8 +248,8 @@ window.KVADRANTY_DATA = {
           0,
           1
         ],
-        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true",
-        "label": "Vzorový dotazník Eurostatu 2025, český překlad"
+        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true&t=1765876491452#page=236",
+        "label": "Vzorový dotazník Eurostatu 2025, E1 · český překlad"
       }
     },
     {
@@ -346,15 +346,26 @@ window.KVADRANTY_DATA = {
       "survey": {
         "question": "Ke kterým z následujících činností jste v posledních třech měsících používal/a internet (včetně aplikací) pro soukromé účely?",
         "answers": [
-          "Zapojení do sociálních sítí (například založení profilu nebo zveřejňování příspěvků)"
+          "Posílání nebo přijímání e-mailů",
+          "Telefonování včetně videohovorů přes internet",
+          "Zapojení do sociálních sítí (vytváření profilu, zveřejňování zpráv nebo jiných příspěvků například na Facebooku, X, Instagramu, Snapchatu či TikToku)",
+          "Posílání zpráv přes chatovací aplikace",
+          "Čtení online zpráv, novin nebo zpravodajských časopisů",
+          "Vyhledávání informací o zdraví",
+          "Vyhledávání informací o zboží nebo službách",
+          "Vyjadřování názorů na občanská či politická témata na webu nebo sociálních sítích",
+          "Účast v online konzultacích nebo hlasování o občanských či politických otázkách",
+          "Hledání práce nebo odesílání žádosti o zaměstnání",
+          "Prodej zboží nebo služeb přes web či aplikaci",
+          "Internetové bankovnictví včetně mobilního bankovnictví"
         ],
         "counted": "Podíl lidí ve věku 16–74 let, kteří tuto činnost uvedli.",
         "included": [
-          0
+          2
         ],
-        "note": "Otázka umožňovala více voleb. Zde uvádíme položku, ze které vznikl ukazatel.",
-        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true",
-        "label": "Vzorový dotazník Eurostatu 2025, český překlad"
+        "note": "Bylo možné označit více činností.",
+        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true&t=1765876491452#page=227",
+        "label": "Vzorový dotazník Eurostatu 2025, B4 · český překlad"
       }
     },
     {
@@ -405,15 +416,26 @@ window.KVADRANTY_DATA = {
       "survey": {
         "question": "Ke kterým z následujících činností jste v posledních třech měsících používal/a internet (včetně aplikací) pro soukromé účely?",
         "answers": [
+          "Posílání nebo přijímání e-mailů",
+          "Telefonování včetně videohovorů přes internet",
+          "Zapojení do sociálních sítí (vytváření profilu, zveřejňování zpráv nebo jiných příspěvků například na Facebooku, X, Instagramu, Snapchatu či TikToku)",
+          "Posílání zpráv přes chatovací aplikace",
+          "Čtení online zpráv, novin nebo zpravodajských časopisů",
+          "Vyhledávání informací o zdraví",
+          "Vyhledávání informací o zboží nebo službách",
+          "Vyjadřování názorů na občanská či politická témata na webu nebo sociálních sítích",
+          "Účast v online konzultacích nebo hlasování o občanských či politických otázkách",
+          "Hledání práce nebo odesílání žádosti o zaměstnání",
+          "Prodej zboží nebo služeb přes web či aplikaci",
           "Internetové bankovnictví včetně mobilního bankovnictví"
         ],
         "counted": "Podíl lidí ve věku 16–74 let, kteří tuto činnost uvedli.",
         "included": [
-          0
+          11
         ],
-        "note": "Otázka umožňovala více voleb. Zde uvádíme položku, ze které vznikl ukazatel.",
-        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true",
-        "label": "Vzorový dotazník Eurostatu 2025, český překlad"
+        "note": "Bylo možné označit více činností.",
+        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true&t=1765876491452#page=227",
+        "label": "Vzorový dotazník Eurostatu 2025, B4 · český překlad"
       }
     },
     {
@@ -464,15 +486,17 @@ window.KVADRANTY_DATA = {
       "survey": {
         "question": "Věnoval/a jste se v posledních třech měsících některé z následujících vzdělávacích činností přes internet pro studijní, pracovní nebo soukromé účely?",
         "answers": [
-          "Absolvování online kurzu"
+          "Absolvování online kurzu",
+          "Používání online vzdělávacích materiálů mimo celý online kurz, například videonávodů, webinářů, elektronických učebnic nebo vzdělávacích aplikací",
+          "Komunikace s vyučujícími nebo studujícími pomocí online nástrojů pro zvuk nebo video"
         ],
         "counted": "Podíl lidí ve věku 16–74 let, kteří uvedli absolvování online kurzu.",
         "included": [
           0
         ],
-        "note": "Otázka umožňovala více voleb. Zde uvádíme položku, ze které vznikl ukazatel.",
-        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true",
-        "label": "Vzorový dotazník Eurostatu 2025, český překlad"
+        "note": "Bylo možné označit více činností.",
+        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true&t=1765876491452#page=229",
+        "label": "Vzorový dotazník Eurostatu 2025, B8 · český překlad"
       }
     },
     {
