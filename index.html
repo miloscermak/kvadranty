@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f2e9">
+  <meta name="theme-color" content="#fff8e9">
   <meta name="description" content="Dva ukazatele, 27 zemí a jedna Evropa. Interaktivní srovnání dat Eurostatu a Eurobarometru.">
   <title>Kvadranty — Evropa ve dvou osách</title>
   <link rel="stylesheet" href="style.css">
@@ -27,6 +27,7 @@
         <h1 id="main-title">Kvadranty<span>.</span></h1>
         <p>Dvě otázky. <em>Jedna Evropa.</em></p>
       </div>
+      <div class="intro-motif" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <p class="intro-note">Vyberte dvě statistiky nebo otázky z průzkumů a podívejte se, kde se v grafu potkají země EU.</p>
     </section>
 
@@ -34,7 +35,11 @@
       <div class="chart-card">
         <div class="chart-header">
           <div class="chart-title">
-            <h2><span id="chart-x"></span><span class="title-times" aria-hidden="true">×</span><span id="chart-y"></span></h2>
+            <h2>
+              <span class="chart-metric axis-tone-x"><span class="axis-badge badge-x">X</span> <span id="chart-x"></span></span>
+              <span class="title-times" aria-hidden="true">×</span>
+              <span class="chart-metric axis-tone-y"><span class="axis-badge badge-y">Y</span> <span id="chart-y"></span></span>
+            </h2>
             <p id="chart-meta"></p>
           </div>
           <div class="country-count" id="country-count"></div>
@@ -52,6 +57,7 @@
         </div>
         <div class="chart-foot">
           <span><span class="origin-key" aria-hidden="true">⊕</span> <strong>0,0</strong> = <span id="origin-label">hodnota EU‑27</span></span>
+          <span id="unit-note"></span>
           <span title="Pearsonovo r popisuje lineární souvislost mezi hodnotami zemí." id="correlation"></span>
         </div>
       </div>
@@ -92,12 +98,23 @@
       <div id="presets" class="preset-list"></div>
     </section>
 
+    <section class="metric-guide" aria-label="Co přesně měříme">
+      <div id="sources"></div>
+    </section>
+
+    <section class="rankings" id="zebricky" aria-labelledby="rankings-title">
+      <div class="rankings-heading">
+        <h2 id="rankings-title">Žebříčky zemí</h2>
+        <p>Od nejvyšší hodnoty. Kliknutím na zemi ji zvýrazníte v grafu.</p>
+      </div>
+      <div id="rankings"></div>
+    </section>
+
     <section id="data" class="data-section" aria-label="Zdroje, metodika a tabulka">
       <details>
         <summary>Zdroje a metodika <span id="data-count"></span></summary>
         <p>Každý bod představuje jednu zemi. Souřadnice vzniknou odečtením referenční hodnoty EU‑27 od hodnoty země. Podíly se proto na osách zobrazují v procentních bodech. Pravá strana a horní polovina grafu znamenají vyšší hodnoty než referenční hodnota.</p>
         <p>Používáme oficiální agregát EU‑27. Pokud ho zdroj neuvádí, střed tvoří prostý průměr 27 zemí. U každé osy uvádíme definici, rok, zdroj i typ referenční hodnoty. Pearsonovo <i>r</i> měří lineární souvislost mezi zeměmi. Samo o sobě neříká nic o příčině ani o souvislosti u jednotlivých lidí.</p>
-        <div id="sources"></div>
       </details>
       <details id="table-details">
         <summary>Hodnoty všech zemí</summary>

@@ -77,9 +77,9 @@ function chartScale(values) {
 function drawGrid(xScale, yScale) {
   const grid = byId("grid");
   grid.replaceChildren();
-  for (const [className, scale, direction] of [["v", xScale, 1], ["h", yScale, -1]]) {
+  for (const [className, axis, scale, direction] of [["v", "x", xScale, 1], ["h", "y", yScale, -1]]) {
     for (let tick = -scale.count; tick <= scale.count; tick++) {
-      const line = element("div", `grid-line ${className}${tick === 0 ? " zero" : ""}`);
+      const line = element("div", `grid-line ${className} axis-tone-${axis}${tick === 0 ? " zero" : ""}`);
       line.style[className === "v" ? "left" : "top"] = `${(0.5 + direction * tick / (2 * scale.count)) * 100}%`;
       line.append(element("span", "tick", signed(Number((tick * scale.step).toPrecision(8)))));
       grid.append(line);
@@ -178,6 +178,7 @@ function selectCountry(code) {
     );
     return row;
   }));
+  updateRankingHighlight(code);
   placeLabels();
 }
 
@@ -203,24 +204,148 @@ function correlation(x, y) {
   return `Pearsonovo r = ${coefficient.toLocaleString("cs", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+function axisBadge(axis) {
+  return element("span", `axis-badge badge-${axis}`, axis.toUpperCase());
+}
+
+function sourceLink(url, name) {
+  const link = element("a", null, name);
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+function referenceLabel(metric) {
+  return metric.referenceKind === "official" ? "EU‑27" : "Průměr 27 zemí";
+}
+
+function surveyDetails(survey) {
+  const details = element("details", "question-details");
+  details.append(element("summary", null, survey.euShares ? "Možnosti odpovědí a podíly v EU‑27" : "Možnosti odpovědí"));
+  const answers = element("ul", "response-options");
+  survey.answers.forEach((answer, index) => {
+    const used = survey.included?.includes(index);
+    const item = element("li", used ? "included" : "");
+    const label = element("span", null, answer);
+    if (used) {
+      label.append(element("span", "sr-only", " (započteno do ukazatele)"));
+    }
+    item.append(label);
+    if (survey.euShares) item.append(element("strong", null, `${survey.euShares[index]} %`));
+    answers.append(item);
+  });
+  details.append(answers);
+  if (survey.note) details.append(element("p", null, survey.note));
+  if (survey.url) details.append(sourceLink(survey.url, "Znění v dotazníku ↗"));
+  return details;
+}
+
 function updateSources(x, y) {
-  const sources = [x, y].map((metric, i) => {
-    const source = element("div", "source");
-    const link = element("a", null, [metric.source.name, metric.source.code].filter(Boolean).join(" · "));
-    link.href = metric.source.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    const reference = metric.referenceKind === "official" ? "Oficiální hodnota EU‑27" : "Prostý průměr 27 zemí";
-    source.append(
-      element("strong", null, `${i === 0 ? "X" : "Y"} · ${metric.title} · ${metric.year}${metric.imported ? " · import" : ""}`),
-      element("p", null, metric.description),
-      element("p", null, `${reference} = ${valueLabel(metric, metric.reference)}`),
-      link
-    );
-    if (metric.source.query) source.append(element("p", "source-query", metric.source.query));
+  const container = byId("sources");
+  const sources = [[x, "x"], [y, "y"]].map(([metric, axis]) => {
+    const source = element("article", `source axis-tone-${axis}`);
+    const sameMetric = container.querySelector(`.axis-tone-${axis}`)?.dataset.metric === metric.id;
+    source.dataset.metric = metric.id;
+    const heading = element("h3");
+    heading.append(axisBadge(axis), element("span", null, metric.title));
+    const reference = `${referenceLabel(metric)} · ${valueLabel(metric, metric.reference)}`;
+    const survey = metric.survey;
+    source.append(heading);
+    if (survey) {
+      source.append(
+        element("p", "question-label", survey.label || "Otázka Eurobarometru, český překlad"),
+        element("blockquote", "question-text", `„${survey.question}“`),
+        element("p", "metric-definition", survey.counted)
+      );
+      const options = surveyDetails(survey);
+      options.open = sameMetric && container.querySelector(`.axis-tone-${axis} details`)?.open;
+      source.append(options);
+    } else {
+      source.append(element("p", "metric-definition", metric.description));
+    }
+    const meta = element("div", "source-meta");
+    const linkText = [metric.source.name, metric.source.code].filter(Boolean).join(" · ");
+    meta.append(sourceLink(metric.source.url, `${linkText} ↗`), element("span", null, `${metric.year} · ${reference}`));
+    source.append(meta);
+    if (metric.source.query) {
+      const filters = element("details", "source-query");
+      filters.append(element("summary", null, "Položka ve zdroji"), element("p", null, metric.source.query));
+      source.append(filters);
+    }
     return source;
   });
-  byId("sources").replaceChildren(...sources);
+  container.replaceChildren(...sources);
+}
+
+function buildRanking(metric, axis) {
+  const card = element("article", `ranking axis-tone-${axis}`);
+  const heading = element("h3");
+  heading.append(axisBadge(axis), element("span", null, metric.title));
+  const order = [...countryCodes].sort((a, b) => metric.values[b] - metric.values[a]);
+  const low = metric.values[order.at(-1)];
+  const high = metric.values[order[0]];
+  const start = Math.min(0, low);
+  const end = metric.unit === "%" && high <= 100 ? 100 : Math.max(0, high);
+  const scale = (value) => end === start ? 0 : (value - start) / (end - start);
+  const list = element("ol", "ranking-list");
+  list.id = `rank-list-${axis}`;
+  let rank = 0;
+  let previous;
+  for (const [index, code] of order.entries()) {
+    const value = metric.values[code];
+    if (value !== previous) rank = index + 1;
+    previous = value;
+
+    const row = element("li");
+    if (index >= 6) row.hidden = true;
+    const button = element("button", "rank-row");
+    button.type = "button";
+    button.dataset.country = code;
+    button.dataset.rank = String(rank);
+    button.dataset.value = valueLabel(metric, value);
+    button.setAttribute("aria-label", `${rank}. místo, ${countries[code]}, ${valueLabel(metric, value)}`);
+    button.addEventListener("click", () => selectCountry(code));
+    const bar = element("span", "rank-bar");
+    bar.setAttribute("aria-hidden", "true");
+    bar.style.setProperty("--bar-start", `${Math.min(scale(0), scale(value)) * 100}%`);
+    bar.style.setProperty("--bar-width", `${Math.abs(scale(value) - scale(0)) * 100}%`);
+    button.append(
+      element("span", "rank-number", `${rank}.`),
+      element("span", "rank-country", countries[code]),
+      bar,
+      element("strong", "rank-value", valueLabel(metric, value))
+    );
+    row.append(button);
+    list.append(row);
+  }
+
+  const toggle = element("button", "rank-toggle", "Zobrazit všech 27 zemí");
+  toggle.type = "button";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", list.id);
+  toggle.addEventListener("click", () => {
+    const expanded = toggle.getAttribute("aria-expanded") === "false";
+    [...list.children].slice(6).forEach((row) => { row.hidden = !expanded; });
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.textContent = expanded ? "Zobrazit prvních šest" : "Zobrazit všech 27 zemí";
+  });
+  const selected = element("p", "rank-selected");
+  card.append(heading, element("p", "rank-reference", `${referenceLabel(metric)} · ${valueLabel(metric, metric.reference)}`), list, selected, toggle);
+  return card;
+}
+
+function updateRankingHighlight(code) {
+  for (const ranking of byId("rankings").children) {
+    for (const button of ranking.querySelectorAll(".rank-row")) {
+      button.setAttribute("aria-pressed", String(button.dataset.country === code));
+    }
+    const selected = ranking.querySelector(".rank-row[aria-pressed=true]");
+    if (selected) {
+      const { rank, value } = selected.dataset;
+      ranking.querySelector(".rank-selected").textContent = `${countries[code]} · ${rank}. místo · ${value}`;
+    }
+  }
 }
 
 function updateTable(x, y) {
@@ -270,8 +395,10 @@ function render() {
   byId("chart-meta").textContent = x.year === y.year ? `Data za rok ${x.year}` : `X · ${x.year} / Y · ${y.year}`;
   byId("country-count").textContent = `${countryCodes.length} zemí EU`;
   byId("data-count").textContent = `${metrics.length} ukazatelů v nabídce`;
-  byId("axis-title-x").textContent = `${x.title} · ${axisUnit(x)}`;
-  byId("axis-title-y").textContent = `${y.title} · ${axisUnit(y)}`;
+  byId("axis-title-x").textContent = `X · ${x.title} (${axisUnit(x)})`;
+  byId("axis-title-y").textContent = `Y · ${y.title} (${axisUnit(y)})`;
+  byId("unit-note").textContent = [x, y].some((metric) => metric.unit === "%")
+    ? "p. b. = procentní body" : "Osy ukazují odchylku od středu";
   byId("origin-label").textContent = x.referenceKind === y.referenceKind
     ? (x.referenceKind === "official" ? "hodnota EU‑27" : "prostý průměr 27 zemí")
     : "hodnota EU‑27 / průměr zemí podle osy";
@@ -280,6 +407,7 @@ function render() {
   const xScale = chartScale(countryCodes.map((code) => difference(x.values[code], x.reference)));
   const yScale = chartScale(countryCodes.map((code) => difference(y.values[code], y.reference)));
   drawGrid(xScale, yScale);
+  byId("rankings").replaceChildren(buildRanking(x, "x"), buildRanking(y, "y"));
   drawPoints(x, y, xScale, yScale);
   updateSources(x, y);
   updateTable(x, y);
