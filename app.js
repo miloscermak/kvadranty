@@ -12,7 +12,10 @@ const countryCodes = Object.keys(countries).sort((a, b) => countries[a].localeCo
 const examples = [
   ["first-child", "life-expectancy", "Pozdější děti, delší život?"],
   ["restaurants", "making-art", "Dražší restaurace, víc umělců?"],
-  ["crowding", "ai", "Plný byt, míň umělé inteligence?"],
+  ["alcohol-never", "corruption", "Víc abstinentů, víc korupce?"],
+  ["sunday-work", "life-expectancy", "Prodlužuje práce v neděli život?"],
+  ["trust-others", "corruption", "Věří si lidé víc v poctivém státě?"],
+  ["bike", "obesity", "Víc kol, míň obezity?"],
   ["graduates", "life-sat", "Jsou vzdělanější spokojenější?"],
   ["ai", "climate-action", "Kdo zkouší AI, myslí i na klima?"],
   ["tourism", "culture-matters", "Jezdí turisté za kulturou?"]
@@ -352,6 +355,7 @@ function surveyDetails(survey) {
   details.append(answers);
   if (survey.note) details.append(element("p", null, survey.note));
   if (survey.url) details.append(sourceLink(survey.url, "Znění v dotazníku ↗"));
+  if (survey.report) details.append(sourceLink(survey.report, "Stáhnout oficiální PDF ↗"));
   return details;
 }
 

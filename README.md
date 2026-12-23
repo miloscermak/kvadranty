@@ -1,6 +1,6 @@
 # Kvadranty
 
-Web běží na <https://kvadranty.netlify.app>. Je to 23. den [AIdventu 2026](https://aidvent.inspiruj.se/). Netlify ho nasazuje sám po každém pushi do větve `main`.
+Web běží na <https://kvadranty.inspiruj.se>. Je to 22. den [AIdventu 2026](https://aidvent.inspiruj.se/). Netlify ho nasazuje sám po každém pushi do větve `main`.
 
 Na počítači stačí otevřít `index.html` v prohlížeči. Graf, data i písma jsou součástí projektu a fungují offline. Stejnou složku lze použít jako statický web.
 
@@ -8,11 +8,11 @@ Vyberte ukazatel pro každou osu nebo nechte dvojici vylosovat. Kliknutím na bo
 
 ## Data
 
-V `datasets.js` je 30 ukazatelů za roky 2024–2025. Každý obsahuje všech 27 států EU, jednotku, rok, popis a odkaz na zdroj. U Eurostatu jsou uvedené kódy a filtry tabulek. U Eurobarometru je uvedená otázka a odkaz na konkrétní stranu zprávy. Snímek byl připraven 23. prosince 2026.
+V `datasets.js` je 80 ukazatelů za roky 2024–2026, z toho 75 z Eurostatu a 5 z Eurobarometru. Každý obsahuje všech 27 států EU, jednotku, rok, popis a odkaz na zdroj. U Eurostatu jsou uvedené kódy a filtry tabulek. Když ukazatel sčítá dvě položky tabulky, jsou ve filtru spojené znakem plus. U Eurobarometru je uvedená otázka, odkaz na oficiální stránku průzkumu a číslo strany v oficiálním PDF. Snímek byl připraven 23. prosince 2026.
 
 - [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/)
-- [Eurobarometr 562 o kultuře](https://data.europa.eu/data/datasets/s3364_103_2_sp562_eng)
-- [Eurobarometr 565 o změně klimatu](https://data.europa.eu/data/datasets/s3472_103_2_sp565_eng)
+- [Eurobarometr 562 o kultuře](https://europa.eu/eurobarometer/surveys/detail/3364)
+- [Eurobarometr 565 o změně klimatu](https://europa.eu/eurobarometer/surveys/detail/3472)
 - [Souhrnná hodnota EU‑27 pro plodnost](https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20260306-1)
 
 Souřadnice bodu jsou původní hodnoty země. Referenční hodnoty obou os protínají graf a vymezují čtyři kvadranty. U vestavěných ukazatelů máme oficiální agregát EU‑27. Vlastní ukazatel bez oficiálního agregátu dostane prostý průměr zemí, označený u zdroje. Osy mají vlastní měřítka a jednotky. U procentních podílů vidíte na ose procenta a v detailu země odchylku v procentních bodech. Pearsonovo *r* počítáme z hodnot jednotlivých zemí se stejnou vahou.
@@ -34,7 +34,7 @@ Příklad vychází z publikovaných údajů o umělecké tvorbě. Vlastnímu uk
   "digits": 0,
   "source": {
     "name": "Eurobarometr 562, otázka QA3sum, strana 45",
-    "url": "https://catalogus.boekman.nl/pub/barometer_europeansattitudeculture2025.pdf#page=45"
+    "url": "https://europa.eu/eurobarometer/surveys/detail/3364"
   },
   "referenceKind": "official",
   "reference": 49,
