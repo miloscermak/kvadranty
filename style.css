@@ -109,7 +109,8 @@ nav a:hover, .wordmark:hover { color: var(--accent); text-decoration: underline;
 .grid-line { position: absolute; color: #51594d; pointer-events: none; }
 .grid-line.v { top: 0; bottom: 0; width: 0; border-left: 1px solid #4f486b27; }
 .grid-line.h { left: 0; right: 0; height: 0; border-top: 1px solid #4f486b27; }
-.grid-line.zero { border-color: var(--axis-ink); }
+.grid-line.v.zero { border-left-color: var(--y-ink); }
+.grid-line.h.zero { border-top-color: var(--x-ink); }
 .tick { position: absolute; font-size: 11px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .grid-line.v .tick { left: 0; bottom: -19px; transform: translateX(-50%); }
 .grid-line.h .tick { top: 0; left: -7px; transform: translate(-100%, -50%); }

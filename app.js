@@ -294,6 +294,7 @@ function buildRanking(metric, axis) {
   let previous;
   for (const [index, code] of order.entries()) {
     const value = metric.values[code];
+    const label = `${numeral.format(value)} ${metric.unit}`;
     if (value !== previous) rank = index + 1;
     previous = value;
 
@@ -303,8 +304,8 @@ function buildRanking(metric, axis) {
     button.type = "button";
     button.dataset.country = code;
     button.dataset.rank = String(rank);
-    button.dataset.value = valueLabel(metric, value);
-    button.setAttribute("aria-label", `${rank}. místo, ${countries[code]}, ${valueLabel(metric, value)}`);
+    button.dataset.value = label;
+    button.setAttribute("aria-label", `${rank}. místo, ${countries[code]}, ${label}`);
     button.addEventListener("click", () => selectCountry(code));
     const bar = element("span", "rank-bar");
     bar.setAttribute("aria-hidden", "true");
@@ -314,7 +315,7 @@ function buildRanking(metric, axis) {
       element("span", "rank-number", `${rank}.`),
       element("span", "rank-country", countries[code]),
       bar,
-      element("strong", "rank-value", valueLabel(metric, value))
+      element("strong", "rank-value", label)
     );
     row.append(button);
     list.append(row);
