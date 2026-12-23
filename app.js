@@ -21,12 +21,18 @@ const numeral = new Intl.NumberFormat("cs", { maximumFractionDigits: 3 });
 const metricById = (id) => metrics.find((metric) => metric.id === id);
 const differenceUnit = (metric) => metric.unit === "%" ? "p. b." : metric.unit;
 const compactNumeral = new Intl.NumberFormat("cs", { notation: "compact", maximumFractionDigits: 2 });
-const difference = (value, reference) => Number((value - reference).toFixed(9));
-const valueLabel = (metric, value) => {
-  const decimals = Math.abs(value) < 1 ? Math.max(metric.digits, 2) : metric.digits;
-  return `${value.toLocaleString("cs", { maximumFractionDigits: decimals })} ${metric.unit}`;
+// Graf, detail i žebříčky zaokrouhlují stejně. Nezaokrouhlené hodnoty zůstávají v tabulce a v CSV.
+const decimalsFor = (metric, value) => Math.abs(value) < 1 ? Math.max(metric.digits, 2) : metric.digits;
+const roundedLabel = (metric, value) => value.toLocaleString("cs", {
+  minimumFractionDigits: metric.digits,
+  maximumFractionDigits: decimalsFor(metric, value)
+});
+const valueLabel = (metric, value) => `${roundedLabel(metric, value)} ${metric.unit}`;
+const differenceLabel = (metric, value) => {
+  const delta = Number((value - metric.reference).toFixed(decimalsFor(metric, value)));
+  const sign = delta === 0 ? "" : delta > 0 ? "+" : "−";
+  return `${sign}${numeral.format(Math.abs(delta))} ${differenceUnit(metric)}`;
 };
-const signed = (value) => value === 0 ? "0" : `${value > 0 ? "+" : "−"}${numeral.format(Math.abs(value))}`;
 const storageKey = "kvadranty.imports.v1";
 
 let selectedCountry = "CZ";
@@ -86,7 +92,7 @@ function chartScale(metric) {
   const position = (value) => (value - min) / (max - min);
   const ticks = Array.from({ length: end - start + 1 }, (_, index) => (start + index) * step);
   const format = new Intl.NumberFormat("cs", { maximumFractionDigits: Math.max(3, -Math.floor(Math.log10(step)) + 1) });
-  return { position, ticks, step, format, reference: metric.reference, unit: metric.unit };
+  return { position, ticks, step, format, reference: metric.reference, referenceLabel: roundedLabel(metric, metric.reference), unit: metric.unit };
 }
 
 function drawGrid(xScale, yScale) {
@@ -103,7 +109,8 @@ function drawGrid(xScale, yScale) {
       if (showLabel) {
         const formatter = Math.abs(value) >= 10000 && scale.step >= 100 ? compactNumeral : scale.format;
         const unit = scale.unit === "%" ? " %" : "";
-        line.append(element("span", "tick", `${formatter.format(value)}${unit}`));
+        const text = isReference && formatter === scale.format ? scale.referenceLabel : formatter.format(value);
+        line.append(element("span", "tick", `${text}${unit}`));
       }
       grid.append(line);
     };
@@ -116,6 +123,21 @@ function drawGrid(xScale, yScale) {
     addLine(scale.reference, true, nearest !== undefined);
   }
   grid.append(element("span", "origin"));
+  hideCollidingTicks();
+}
+
+// Na úzkém displeji se popisky vodorovné osy nevejdou vedle sebe. Přednost má hodnota EU‑27.
+function hideCollidingTicks() {
+  const labels = [...byId("grid").querySelectorAll(".v .tick")];
+  const isReference = (label) => label.parentElement.classList.contains("reference-line");
+  labels.sort((a, b) => Number(isReference(b)) - Number(isReference(a)));
+  const kept = [];
+  for (const label of labels) {
+    const { left, right } = label.getBoundingClientRect();
+    const collides = kept.some((other) => left < other.right + 5 && right > other.left - 5);
+    label.style.visibility = collides ? "hidden" : "";
+    if (!collides) kept.push({ left, right });
+  }
 }
 
 // Popisek zkusíme umístit do volného místa poblíž jeho bodu.
@@ -199,12 +221,11 @@ function selectCountry(code) {
   byId("country-values").replaceChildren(...[x, y].map((metric) => {
     const row = element("div", "country-metric");
     const value = metric.values[code];
-    const delta = difference(value, metric.reference);
     const referenceName = metric.referenceKind === "official" ? "EU‑27" : "průměru 27 zemí";
     row.append(
       element("span", null, metric.title),
       element("strong", null, valueLabel(metric, value)),
-      element("small", null, `${signed(delta)} ${differenceUnit(metric)} oproti ${referenceName}`)
+      element("small", null, `${differenceLabel(metric, value)} oproti ${referenceName}`)
     );
     return row;
   }));
@@ -324,7 +345,7 @@ function buildRanking(metric, axis) {
   let previous;
   for (const [index, code] of order.entries()) {
     const value = metric.values[code];
-    const label = `${numeral.format(value)} ${metric.unit}`;
+    const label = valueLabel(metric, value);
     if (value !== previous) rank = index + 1;
     previous = value;
 
@@ -432,7 +453,7 @@ function render() {
   const sameReference = x.referenceKind === y.referenceKind;
   byId("origin-label").textContent = sameReference ? `Průsečík · ${referenceLabel(x)}` : "Průsečík";
   for (const [axis, metric] of [["x", x], ["y", y]]) {
-    const value = `${numeral.format(metric.reference)} ${metric.unit}`;
+    const value = valueLabel(metric, metric.reference);
     const source = sameReference ? "" : `${referenceLabel(metric)} · `;
     byId(`origin-${axis}`).textContent = `${axis.toUpperCase()} ${source}${value}`;
   }
@@ -471,10 +492,14 @@ function downloadCsv() {
     if (typeof cell === "number") return String(cell).replace(".", ",");
     return csvCell(cell);
   }).join(";")).join("\r\n");
-  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  saveFile(["\uFEFF", csv], "text/csv;charset=utf-8", `kvadranty-${x.id}-${y.id}.csv`);
+}
+
+function saveFile(parts, type, name) {
+  const url = URL.createObjectURL(new Blob(parts, { type }));
   const link = element("a");
   link.href = url;
-  link.download = `kvadranty-${x.id}-${y.id}.csv`;
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -530,15 +555,62 @@ function verifyImport(input) {
 }
 
 function restoreImports() {
+  let saved = [];
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-    for (const entry of saved) {
-      const imported = verifyImport(entry);
-      if (!metricById(imported.id)) metrics.push(imported);
-    }
+    saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
   } catch {
     // Nedostupné nebo poškozené úložiště nemá bránit otevření základních dat.
   }
+  if (!Array.isArray(saved)) return;
+  for (const entry of saved) {
+    try {
+      const imported = verifyImport(entry);
+      if (!metricById(imported.id)) metrics.push(imported);
+    } catch {
+      // Jeden vadný ukazatel nesmí zahodit ty ostatní.
+    }
+  }
+}
+
+function saveImports() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(metrics.filter((metric) => metric.imported)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function listImports() {
+  byId("import-list").replaceChildren(...metrics.filter((metric) => metric.imported).map((metric) => {
+    const item = element("li", null, metric.title);
+    const remove = element("button", "button button-secondary", "Odebrat");
+    remove.type = "button";
+    remove.setAttribute("aria-label", `Odebrat ukazatel ${metric.title}`);
+    remove.addEventListener("click", () => {
+      metrics.splice(metrics.indexOf(metric), 1);
+      const wasShown = [xSelect.value, ySelect.value].includes(metric.id);
+      populateSelects();
+      if (wasShown) choosePair(...defaultPair);
+      else render();
+      saveImports();
+      listImports();
+      byId("import-status").textContent = `„${metric.title}“ je odebraný.`;
+    });
+    item.append(remove);
+    return item;
+  }));
+}
+
+// Vzor je skutečný ukazatel ve formátu, který import přijímá.
+function downloadSample() {
+  const { title, chartQuestion, description, year, unit, digits, source, referenceKind, reference, values } = metricById("making-art");
+  const sample = {
+    id: "muj-ukazatel", title, chartQuestion, description, year, unit, digits,
+    source: { name: `${source.name} ${source.code}`, url: source.url },
+    referenceKind, reference, values
+  };
+  saveFile([JSON.stringify(sample, null, 2)], "application/json", "kvadranty-vzor.json");
 }
 
 async function importFile(event) {
@@ -559,12 +631,8 @@ async function importFile(event) {
     metrics.push(imported);
     populateSelects();
     choosePair(imported.id, y);
-    let note = "";
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(metrics.filter((metric) => metric.imported)));
-    } catch {
-      note = " V tomto prohlížeči zůstane do zavření stránky.";
-    }
+    const note = saveImports() ? "" : " V tomto prohlížeči zůstane do zavření stránky.";
+    listImports();
     status.textContent = `„${imported.title}“ je na ose X.${note}`;
   } catch (error) {
     status.textContent = error.message;
@@ -575,6 +643,7 @@ async function importFile(event) {
 
 restoreImports();
 populateSelects();
+listImports();
 for (const code of countryCodes) countrySelect.append(new Option(countries[code], code));
 for (const [x, y] of examples) {
   const button = element("button");
@@ -611,8 +680,19 @@ byId("random").addEventListener("click", () => {
   choosePair(x, y);
 });
 byId("csv").addEventListener("click", downloadCsv);
+byId("sample").addEventListener("click", downloadSample);
+// Dvojice je uložená za křížkem v adrese, proto odkazy uvnitř stránky adresu nemění.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  const target = link && byId(link.hash.slice(1));
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView();
+  target.focus({ preventScroll: true });
+});
 byId("import-file").addEventListener("change", importFile);
 new ResizeObserver(() => {
   tooltip.hidden = true;
+  hideCollidingTicks();
   placeLabels();
 }).observe(plot);

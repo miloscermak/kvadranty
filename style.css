@@ -70,6 +70,7 @@ button, select { font: inherit; }
 button, select, summary { cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid #944525; outline-offset: 3px; }
+section:focus { outline: none; }
 [hidden] { display: none !important; }
 .page { width: min(100% - 88px, 1280px); margin-inline: auto; }
 
@@ -94,20 +95,20 @@ nav a:hover, .wordmark:hover { color: var(--accent); text-decoration: underline;
 
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(265px, 306px); gap: 16px; align-items: start; scroll-margin-top: 16px; }
 .chart-card, .controls, .country-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
-.chart-card { min-width: 0; padding: 22px 24px 0; }
+.chart-card { min-width: 0; padding: 22px 24px 0; box-shadow: 0 4px 0 #e9def0; }
 .chart-header { margin-bottom: 15px; }
 .chart-title { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 12px; font: 400 clamp(25px, 2.7vw, 40px)/1.02 var(--serif); margin: 0 0 9px; letter-spacing: -.012em; }
 .title-times { align-self: center; color: var(--muted); font-size: .78em; }
 .chart-context { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .chart-context p { color: var(--muted); font-size: 12px; margin: 0; }
-.country-count { flex: none; border: 1px solid var(--line); border-radius: 100px; padding: 4px 9px; color: var(--muted); font-weight: 650; font-size: 11px; }
+.country-count { flex: none; background: #fff3cc; border: 1px solid #dec684; border-radius: 100px; padding: 4px 9px; color: var(--muted); font-weight: 650; font-size: 11px; }
 .plot-frame { height: clamp(320px, 34vw, 427px); position: relative; margin-bottom: 1px; }
 .plot { position: absolute; inset: 7px 12px 57px 58px; border: 1px solid #d9cfc5; }
 .quadrants { position: absolute; inset: 0; pointer-events: none; background: conic-gradient(from 0deg at var(--reference-x, 50%) var(--reference-y, 50%), #e4ecff 0 25%, #ffe9ae 25% 50%, #ffe4dc 50% 75%, #e4f2dc 75% 100%); }
 .axis-title { position: absolute; font-weight: 750; font-size: 12px; line-height: 1; text-align: center; }
 .axis-x { bottom: 9px; left: 58px; right: 12px; }
 .axis-y { left: 1px; top: 7px; bottom: 57px; writing-mode: vertical-rl; rotate: 180deg; }
-.grid-line { position: absolute; color: #51594d; pointer-events: none; }
+.grid-line { position: absolute; color: var(--axis-ink); pointer-events: none; }
 .grid-line.v { top: 0; bottom: 0; width: 0; border-left: 1px solid #4f486b27; }
 .grid-line.h { left: 0; right: 0; height: 0; border-top: 1px solid #4f486b27; }
 .grid-line.v.reference-line { border-left-color: var(--y-ink); }
@@ -133,6 +134,7 @@ nav a:hover, .wordmark:hover { color: var(--accent); text-decoration: underline;
 
 .sidebar { display: grid; gap: 12px; }
 .controls, .country-card { min-width: 0; padding: 18px; }
+.controls { background: #f1edfc; }
 .controls h2 { margin: 0 0 15px; font: 400 31px/1 var(--serif); }
 .axis-control + .axis-control { margin-top: 12px; }
 .axis-control label { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
@@ -166,8 +168,12 @@ select:hover { border-color: var(--accent); }
 .presets { display: flex; align-items: start; gap: 14px 20px; margin-block: 20px; }
 .presets h2 { font: 400 29px/1 var(--serif); margin: 3px 0 0; white-space: nowrap; }
 .preset-list { display: flex; flex-wrap: wrap; gap: 7px; }
-.preset-list button { background: #fbfaf4; border: 1px solid var(--line); color: var(--ink); border-radius: 100px; padding: 6px 12px; font-size: 12px; min-height: 34px; text-align: left; }
-.preset-list button:hover, .preset-list button[aria-pressed="true"] { background: var(--accent-light); border-color: #a4ade8; }
+.preset-list button { background: #ffedc8; border: 1px solid var(--line); color: var(--ink); border-radius: 100px; padding: 6px 12px; font-size: 12px; min-height: 34px; text-align: left; }
+.preset-list button:nth-child(2n) { background: var(--x-wash); }
+.preset-list button:nth-child(3n) { background: var(--y-wash); }
+.preset-list button:hover { border-color: var(--accent); }
+.preset-list button[aria-pressed="true"] { background: var(--accent-dark); border-color: var(--accent-dark); color: white; }
+.preset-list button[aria-pressed="true"] b { color: inherit; }
 .preset-list b { color: var(--accent); margin-inline: 3px; }
 
 .data-section { max-width: 900px; }
@@ -179,6 +185,8 @@ details p { max-width: 71ch; color: var(--muted); font-size: 13px; }
 
 .source-query { overflow-wrap: anywhere; }
 .table-actions { margin-block: 10px; }
+.import-list { padding: 0; margin: 0; list-style: none; font-size: 13px; }
+.import-list li { display: flex; align-items: center; gap: 12px; padding-block: 4px; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 caption { text-align: left; color: var(--muted); padding-bottom: 4px; }
@@ -198,10 +206,8 @@ th:first-child { text-align: left; }
 .intro-motif i:nth-child(3) { border-radius: 60% 0 55% 75%; background: #ffcf69; }
 .intro-motif i:nth-child(4) { border-radius: 0 60% 75% 55%; background: #b6dcb3; }
 
-.chart-card { box-shadow: 0 4px 0 #e9def0; }
 .chart-metric { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: baseline; color: var(--axis-ink); }
 .chart-metric .axis-badge { font: 800 12px/1 var(--sans); }
-.axis-title, .grid-line { color: var(--axis-ink); }
 .axis-x { color: var(--x-ink); }
 .axis-y { color: var(--y-ink); }
 .origin-summary { display: flex; align-items: center; flex-wrap: wrap; column-gap: 8px; row-gap: 3px; }
@@ -210,14 +216,9 @@ th:first-child { text-align: left; }
 .origin-y { background: var(--y-wash); color: var(--y-ink); }
 .chart-foot #correlation { margin-left: auto; }
 .chart-jump { color: var(--accent-dark); font-weight: 750; text-underline-offset: 3px; }
-.controls { background: #f1edfc; }
-.country-count { background: #fff3cc; border-color: #dec684; }
 .button-primary span { transition: transform 230ms ease; }
 .button-primary:hover span { transform: rotate(-15deg) scale(1.16); }
 @media (prefers-reduced-motion: reduce) { .button-primary span { transition: none; } }
-.preset-list button { background: #ffedc8; }
-.preset-list button:nth-child(2n) { background: var(--x-wash); }
-.preset-list button:nth-child(3n) { background: var(--y-wash); }
 
 .metric-guide { margin-block: 18px 30px; scroll-margin-top: 16px; }
 #sources, #rankings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }

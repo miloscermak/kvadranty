@@ -31,7 +31,7 @@
       <p class="intro-note">Vyberte dvě statistiky nebo otázky z průzkumů a podívejte se, kde se v grafu potkají země EU.</p>
     </section>
 
-    <section class="workspace" id="graf" aria-label="Srovnání dvou ukazatelů">
+    <section class="workspace" id="graf" tabindex="-1" aria-label="Srovnání dvou ukazatelů">
       <div class="chart-card">
         <div class="chart-header">
           <h2 class="chart-title">
@@ -86,7 +86,7 @@
         <section class="country-card" aria-labelledby="country-name">
           <div class="country-controls">
             <label for="country">Detail země</label>
-            <select id="country" aria-label="Vybrat zemi"></select>
+            <select id="country"></select>
           </div>
           <div class="country-title">
             <span class="country-code" id="country-code"></span>
@@ -102,11 +102,11 @@
       <div id="presets" class="preset-list"></div>
     </section>
 
-    <section class="metric-guide" id="metriky" aria-label="Co přesně měříme">
+    <section class="metric-guide" id="metriky" tabindex="-1" aria-label="Co přesně měříme">
       <div id="sources"></div>
     </section>
 
-    <section class="rankings" id="zebricky" aria-labelledby="rankings-title">
+    <section class="rankings" id="zebricky" tabindex="-1" aria-labelledby="rankings-title">
       <div class="rankings-heading">
         <h2 id="rankings-title">Žebříčky zemí</h2>
         <p>Od nejvyšší hodnoty. Kliknutím na zemi ji zvýrazníte v grafu.</p>
@@ -129,10 +129,12 @@
       </details>
       <details>
         <summary>Přidat vlastní ukazatel</summary>
-        <p>Načtěte JSON s hodnotami všech 27 zemí, jednotkou, rokem a odkazem na zdroj. Formát najdete v souboru <code>README.md</code> v projektu.</p>
+        <p>Načtěte JSON s hodnotami všech 27 zemí, jednotkou, rokem a odkazem na zdroj. Nejsnazší je stáhnout vzor a přepsat v něm čísla a popisky. Soubor zůstane ve vašem prohlížeči, nikam se neodesílá.</p>
+        <p><button type="button" class="button button-secondary" id="sample">Stáhnout vzor</button></p>
         <label for="import-file">Soubor JSON</label>
         <input id="import-file" type="file" accept=".json,application/json">
         <p id="import-status" role="status"></p>
+        <ul id="import-list" class="import-list"></ul>
       </details>
     </section>
     <noscript><p>Pro vykreslení grafu potřebují Kvadranty zapnutý JavaScript.</p></noscript>
