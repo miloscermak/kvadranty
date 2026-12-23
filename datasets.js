@@ -1323,7 +1323,7 @@ window.KVADRANTY_DATA = {
           3,
           0
         ],
-        "url": "https://catalogus.boekman.nl/pub/barometer_europeansattitudeculture2025.pdf#page=99"
+        "url": "https://catalogus.boekman.nl/pub/barometer_europeansattitudeculture2025.pdf#page=97"
       }
     },
     {
@@ -1401,7 +1401,7 @@ window.KVADRANTY_DATA = {
           1
         ],
         "note": "Bylo možné uvést více odpovědí. Podíly jednotlivých odpovědí se proto nesčítají na 100 %.",
-        "url": "https://catalogus.boekman.nl/pub/barometer_europeansattitudeculture2025.pdf#page=99"
+        "url": "https://catalogus.boekman.nl/pub/barometer_europeansattitudeculture2025.pdf#page=97"
       }
     },
     {

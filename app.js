@@ -395,6 +395,7 @@ function render() {
   byId("chart-meta").textContent = x.year === y.year ? `Data za rok ${x.year}` : `X · ${x.year} / Y · ${y.year}`;
   byId("country-count").textContent = `${countryCodes.length} zemí EU`;
   byId("data-count").textContent = `${metrics.length} ukazatelů v nabídce`;
+  byId("plot-frame").setAttribute("aria-label", `Bodový graf. Vodorovná osa X: ${x.title}, ${axisUnit(x)}. Svislá osa Y: ${y.title}, ${axisUnit(y)}. Země lze procházet klávesou Tab.`);
   byId("axis-title-x").textContent = `X · ${x.title} (${axisUnit(x)})`;
   byId("axis-title-y").textContent = `Y · ${y.title} (${axisUnit(y)})`;
   byId("unit-note").textContent = [x, y].some((metric) => metric.unit === "%")
@@ -445,6 +446,22 @@ function downloadCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function verifyImportedSurvey(survey) {
+  if (survey === undefined) return undefined;
+  const isText = (value) => typeof value === "string" && value.trim().length > 0 && value.length <= 700;
+  if (!survey || !isText(survey.question) || !isText(survey.counted) ||
+      !Array.isArray(survey.answers) || !survey.answers.length || survey.answers.length > 25 ||
+      !survey.answers.every(isText)) {
+    throw new Error("U průzkumu doplňte otázku, seznam možností a vysvětlení, které odpovědi se počítají.");
+  }
+  const { question, counted, answers, included, note } = survey;
+  if (included !== undefined && (!Array.isArray(included) ||
+      !included.every((index) => Number.isInteger(index) && index >= 0 && index < answers.length))) {
+    throw new Error("Započítané odpovědi odkazujte čísly položek od nuly.");
+  }
+  return { question, counted, answers, included, note: isText(note) ? note : undefined, label: "Otázka z importovaného ukazatele" };
+}
+
 function verifyImport(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Soubor musí obsahovat jeden ukazatel ve formátu JSON.");
   const { id, title, description, source, values, year, unit, reference, referenceKind } = input;
@@ -471,6 +488,7 @@ function verifyImport(input) {
     source: { name: source.name, url: source.url },
     reference: isOfficial ? reference : calculatedMean,
     referenceKind: isOfficial ? "official" : "mean",
+    survey: verifyImportedSurvey(input.survey),
     imported: true
   };
 }

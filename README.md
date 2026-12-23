@@ -2,7 +2,7 @@
 
 Otevřete `index.html` v prohlížeči. Graf, data i písma jsou součástí projektu a fungují offline. Stejnou složku lze použít jako statický web.
 
-Vyberte ukazatel pro každou osu nebo nechte dvojici vylosovat. Kliknutím na bod zobrazíte původní hodnoty země a její odchylku od středu. Pod grafem jsou vybrané dvojice, zdroje, tabulka a export CSV.
+Vyberte ukazatel pro každou osu nebo nechte dvojici vylosovat. Kliknutím na bod zobrazíte původní hodnoty země a její odchylku od středu. Pod grafem jsou vybrané dvojice, znění otázek a dva žebříčky zemí s původními hodnotami. Kliknutí v žebříčku zvýrazní zemi v grafu. Pod žebříčky jsou metodika, tabulka a export CSV.
 
 ## Data
 
@@ -45,5 +45,7 @@ Příklad vychází z publikovaných údajů o umělecké tvorbě. Vlastnímu uk
 ```
 
 U ukazatele bez publikované hodnoty EU‑27 vynechte `referenceKind` a `reference`. Prohlížeč spočítá průměr. Když ukazatel není procentní podíl, použijte odpovídající jednotku, třeba `let` nebo `body`.
+
+U vlastního průzkumu můžete přidat objekt `survey` s textem otázky v `question`, seznamem odpovědí v `answers` a popisem započítaných odpovědí v `counted`. Volitelný seznam `included` obsahuje pořadová čísla započítaných odpovědí od nuly.
 
 Písma Instrument Serif a DM Sans jsou přiložená včetně licencí SIL Open Font License.
