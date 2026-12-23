@@ -120,6 +120,15 @@ window.KVADRANTY_DATA = {
         "SI": 7.6,
         "ES": 7.2,
         "SE": 7.4
+      },
+      "survey": {
+        "question": "Jak jste v současné době celkově spokojen/a se svým životem?",
+        "answers": [
+          "Celá čísla od 0 do 10. Hodnota 0 znamená „vůbec nespokojen/a“, 10 „zcela spokojen/a“."
+        ],
+        "counted": "Průměrné hodnocení lidí od 16 let.",
+        "url": "https://ec.europa.eu/eurostat/documents/203647/16195750/2021_Doc65_EUSILC_User_Guide.pdf#page=354",
+        "label": "Doporučené znění EU‑SILC PW010, český překlad"
       }
     },
     {
@@ -166,6 +175,19 @@ window.KVADRANTY_DATA = {
         "SI": 37.56,
         "ES": 37.88,
         "SE": 42.01
+      },
+      "survey": {
+        "question": "Použil/a jste v posledních třech měsících nástroje generativní AI (například ChatGPT, Copilot, Gemini, LLaMA, Midjourney, Claude) k tvorbě obsahu, jako jsou texty, obrázky, programový kód nebo videa?",
+        "answers": [
+          "Ano",
+          "Ne"
+        ],
+        "counted": "Podíl lidí ve věku 16–74 let, kteří odpověděli „ano“.",
+        "included": [
+          0
+        ],
+        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true#page=23",
+        "label": "Vzorový dotazník Eurostatu 2025, český překlad"
       }
     },
     {
@@ -212,6 +234,22 @@ window.KVADRANTY_DATA = {
         "SI": 66.87,
         "ES": 70.77,
         "SE": 88.78
+      },
+      "survey": {
+        "question": "Kdy jste naposledy přes internet koupil/a nebo objednal/a zboží či služby pro osobní potřebu?",
+        "answers": [
+          "V posledních třech měsících",
+          "Před třemi měsíci až rokem",
+          "Před více než rokem",
+          "Nikdy"
+        ],
+        "counted": "Podíl lidí ve věku 16–74 let, kteří nakoupili v posledních 12 měsících.",
+        "included": [
+          0,
+          1
+        ],
+        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true",
+        "label": "Vzorový dotazník Eurostatu 2025, český překlad"
       }
     },
     {
@@ -304,6 +342,19 @@ window.KVADRANTY_DATA = {
         "SI": 65.43,
         "ES": 69.5,
         "SE": 74.72
+      },
+      "survey": {
+        "question": "Ke kterým z následujících činností jste v posledních třech měsících používal/a internet (včetně aplikací) pro soukromé účely?",
+        "answers": [
+          "Zapojení do sociálních sítí (například založení profilu nebo zveřejňování příspěvků)"
+        ],
+        "counted": "Podíl lidí ve věku 16–74 let, kteří tuto činnost uvedli.",
+        "included": [
+          0
+        ],
+        "note": "Otázka umožňovala více voleb. Zde uvádíme položku, ze které vznikl ukazatel.",
+        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true",
+        "label": "Vzorový dotazník Eurostatu 2025, český překlad"
       }
     },
     {
@@ -350,6 +401,19 @@ window.KVADRANTY_DATA = {
         "SI": 65.61,
         "ES": 74.77,
         "SE": 81.98
+      },
+      "survey": {
+        "question": "Ke kterým z následujících činností jste v posledních třech měsících používal/a internet (včetně aplikací) pro soukromé účely?",
+        "answers": [
+          "Internetové bankovnictví včetně mobilního bankovnictví"
+        ],
+        "counted": "Podíl lidí ve věku 16–74 let, kteří tuto činnost uvedli.",
+        "included": [
+          0
+        ],
+        "note": "Otázka umožňovala více voleb. Zde uvádíme položku, ze které vznikl ukazatel.",
+        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true",
+        "label": "Vzorový dotazník Eurostatu 2025, český překlad"
       }
     },
     {
@@ -396,6 +460,19 @@ window.KVADRANTY_DATA = {
         "SI": 21.72,
         "ES": 27.21,
         "SE": 23.2
+      },
+      "survey": {
+        "question": "Věnoval/a jste se v posledních třech měsících některé z následujících vzdělávacích činností přes internet pro studijní, pracovní nebo soukromé účely?",
+        "answers": [
+          "Absolvování online kurzu"
+        ],
+        "counted": "Podíl lidí ve věku 16–74 let, kteří uvedli absolvování online kurzu.",
+        "included": [
+          0
+        ],
+        "note": "Otázka umožňovala více voleb. Zde uvádíme položku, ze které vznikl ukazatel.",
+        "url": "https://ec.europa.eu/eurostat/documents/3859598/22763451/KS-01-25-066-EN-N.pdf/ea91f2cc-59a0-ef8b-1e0b-6f84f73d48e7?download=true",
+        "label": "Vzorový dotazník Eurostatu 2025, český překlad"
       }
     },
     {
@@ -1224,6 +1301,29 @@ window.KVADRANTY_DATA = {
         "DE": 66,
         "AT": 62,
         "RO": 61
+      },
+      "survey": {
+        "question": "Jak důležitá je pro vás osobně kultura?",
+        "answers": [
+          "Velmi důležitá",
+          "Spíše důležitá",
+          "Nepříliš důležitá",
+          "Vůbec nedůležitá",
+          "Nevím"
+        ],
+        "counted": "Podíl respondentů, kteří zvolili „velmi důležitá“ nebo „spíše důležitá“.",
+        "included": [
+          0,
+          1
+        ],
+        "euShares": [
+          28,
+          51,
+          18,
+          3,
+          0
+        ],
+        "url": "https://catalogus.boekman.nl/pub/barometer_europeansattitudeculture2025.pdf#page=99"
       }
     },
     {
@@ -1270,6 +1370,38 @@ window.KVADRANTY_DATA = {
         "PL": 32,
         "PT": 26,
         "RO": 18
+      },
+      "survey": {
+        "question": "Řekněte prosím, zda jste v posledních 12 měsících sám/sama nebo v rámci organizované skupiny či kurzu…",
+        "answers": [
+          "Hrál/a na hudební nástroj",
+          "Hrál/a na jevišti nebo ve filmu",
+          "Zpíval/a",
+          "Napsal/a báseň, esej, román apod.",
+          "Tančil/a",
+          "Natočil/a film nebo se věnoval/a fotografování",
+          "Věnoval/a se jiné umělecké činnosti, např. sochařství, malbě, ručním pracím nebo kresbě",
+          "Věnoval/a se tvůrčí práci s počítačem, např. navrhoval/a web nebo blog",
+          "Jiná činnost (spontánní odpověď)",
+          "Žádná (spontánní odpověď)",
+          "Nevím"
+        ],
+        "counted": "Publikovaný podíl respondentů, kteří uvedli alespoň jednu činnost.",
+        "euShares": [
+          11,
+          3,
+          15,
+          5,
+          17,
+          10,
+          13,
+          8,
+          1,
+          50,
+          1
+        ],
+        "note": "Bylo možné uvést více odpovědí. Podíly jednotlivých odpovědí se proto nesčítají na 100 %.",
+        "url": "https://catalogus.boekman.nl/pub/barometer_europeansattitudeculture2025.pdf#page=99"
       }
     },
     {
@@ -1316,6 +1448,27 @@ window.KVADRANTY_DATA = {
         "SK": 33,
         "FI": 50,
         "SE": 67
+      },
+      "survey": {
+        "question": "Jak vážný je podle vás v současnosti problém změny klimatu?",
+        "answers": [
+          "Velmi vážný",
+          "Poměrně vážný",
+          "Nepříliš vážný",
+          "Vůbec nevážný",
+          "Nevím"
+        ],
+        "counted": "Podíl respondentů, kteří zvolili „velmi vážný“.",
+        "included": [
+          0
+        ],
+        "euShares": [
+          37,
+          48,
+          12,
+          2,
+          1
+        ]
       }
     },
     {
@@ -1362,6 +1515,23 @@ window.KVADRANTY_DATA = {
         "SK": 66,
         "FI": 79,
         "SE": 78
+      },
+      "survey": {
+        "question": "Přispěl/a jste v posledních šesti měsících osobně nějak k boji proti změně klimatu?",
+        "answers": [
+          "Ano",
+          "Ne",
+          "Nevím"
+        ],
+        "counted": "Podíl respondentů, kteří odpověděli „ano“.",
+        "included": [
+          0
+        ],
+        "euShares": [
+          59,
+          40,
+          1
+        ]
       }
     },
     {
@@ -1408,6 +1578,28 @@ window.KVADRANTY_DATA = {
         "SK": 75,
         "FI": 73,
         "SE": 60
+      },
+      "survey": {
+        "question": "Do jaké míry souhlasíte s následujícím tvrzením o rizicích plynoucích ze změny klimatu? Při výběru místa dovolené zohledňujete vystavení extrémnímu počasí nebo pravděpodobnost lesních požárů.",
+        "answers": [
+          "Rozhodně souhlasím",
+          "Spíše souhlasím",
+          "Spíše nesouhlasím",
+          "Rozhodně nesouhlasím",
+          "Nevím"
+        ],
+        "counted": "Podíl respondentů, kteří odpověděli „rozhodně souhlasím“ nebo „spíše souhlasím“.",
+        "included": [
+          0,
+          1
+        ],
+        "euShares": [
+          24,
+          42,
+          19,
+          12,
+          3
+        ]
       }
     }
   ]
