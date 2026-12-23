@@ -1,0 +1,49 @@
+# Kvadranty
+
+Otevřete `index.html` v prohlížeči. Graf, data i písma jsou součástí projektu a fungují offline. Stejnou složku lze použít jako statický web.
+
+Vyberte ukazatel pro každou osu nebo nechte dvojici vylosovat. Kliknutím na bod zobrazíte původní hodnoty země a její odchylku od středu. Pod grafem jsou vybrané dvojice, zdroje, tabulka a export CSV.
+
+## Data
+
+V `datasets.js` je 30 ukazatelů za roky 2024–2025. Každý obsahuje všech 27 států EU, jednotku, rok, popis a odkaz na zdroj. U Eurostatu jsou uvedené kódy a filtry tabulek. U Eurobarometru je uvedená otázka a odkaz na konkrétní stranu zprávy. Snímek byl připraven 23. prosince 2026.
+
+- [Eurostat Data Browser](https://ec.europa.eu/eurostat/databrowser/)
+- [Eurobarometr 562 o kultuře](https://data.europa.eu/data/datasets/s3364_103_2_sp562_eng)
+- [Eurobarometr 565 o změně klimatu](https://data.europa.eu/data/datasets/s3472_103_2_sp565_eng)
+- [Souhrnná hodnota EU‑27 pro plodnost](https://ec.europa.eu/eurostat/en/web/products-eurostat-news/w/ddn-20260306-1)
+
+Souřadnice bodu jsou hodnoty země minus referenční hodnoty obou os. U vestavěných ukazatelů máme oficiální agregát EU‑27. Vlastní ukazatel bez oficiálního agregátu dostane prostý průměr zemí, označený u zdroje. Osy mají vlastní měřítka. U procentních podílů jsou odchylky vyjádřené v procentních bodech. Pearsonovo *r* počítáme z hodnot jednotlivých zemí se stejnou vahou.
+
+## Přidání vlastního ukazatele
+
+Připravte jeden soubor JSON podle ukázky níže a vyberte ho v nabídce **Přidat vlastní ukazatel**. Import se objeví na ose X. Prohlížeč jej zkusí uložit pro příští návštěvu. Pro trvalé přidání do výchozí nabídky zapište ukazatel do pole `metrics` v souboru `datasets.js` a vyplňte také tematickou skupinu `group` a referenční hodnotu `reference`.
+
+Příklad vychází z publikovaných údajů o umělecké tvorbě. Vlastnímu ukazateli dejte nové ID, uveďte původ hodnot a použijte kódy zemí jako v ukázce. Zdroj se kontroluje podle formátu odkazu. Při přípravě s AI porovnejte čísla s původní tabulkou.
+
+```json
+{
+  "id": "ukazka-tvorba",
+  "title": "Umělecké činnosti",
+  "description": "Podíl respondentů, kteří se za posledních 12 měsíců věnovali alespoň jedné z dotazovaných uměleckých činností.",
+  "year": 2025,
+  "unit": "%",
+  "digits": 0,
+  "source": {
+    "name": "Eurobarometr 562, otázka QA3sum, strana 45",
+    "url": "https://catalogus.boekman.nl/pub/barometer_europeansattitudeculture2025.pdf#page=45"
+  },
+  "referenceKind": "official",
+  "reference": 49,
+  "values": {
+    "AT": 58, "BE": 63, "BG": 35, "CY": 36, "CZ": 52, "DE": 53, "DK": 66,
+    "EE": 66, "ES": 40, "FI": 68, "FR": 55, "GR": 53, "HR": 44, "HU": 37,
+    "IE": 46, "IT": 46, "LT": 32, "LU": 67, "LV": 45, "MT": 49, "NL": 76,
+    "PL": 32, "PT": 26, "RO": 18, "SE": 68, "SI": 47, "SK": 68
+  }
+}
+```
+
+U ukazatele bez publikované hodnoty EU‑27 vynechte `referenceKind` a `reference`. Prohlížeč spočítá průměr. Když ukazatel není procentní podíl, použijte odpovídající jednotku, třeba `let` nebo `body`.
+
+Písma Instrument Serif a DM Sans jsou přiložená včetně licencí SIL Open Font License.
