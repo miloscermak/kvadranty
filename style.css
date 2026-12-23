@@ -102,6 +102,17 @@ nav a:hover, .wordmark:hover { color: var(--accent); text-decoration: underline;
 .chart-context { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .chart-context p { color: var(--muted); font-size: 12px; margin: 0; }
 .country-count { flex: none; background: #fff3cc; border: 1px solid #dec684; border-radius: 100px; padding: 4px 9px; color: var(--muted); font-weight: 650; font-size: 11px; }
+.reading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.reading p { margin: 0; font-size: 14px; }
+.reading .button { flex: none; }
+
+/* Hra: čtyři pole kopírují kvadranty podle průsečíku EU‑27. */
+.guessing .spoiler, .guessing #dots { display: none; }
+.guess { position: absolute; inset: 0; z-index: 3; display: grid; grid-template: var(--reference-y) minmax(0, 1fr) / var(--reference-x) minmax(0, 1fr); }
+.guess button { min-width: 0; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 750; }
+.guess button span:first-child { color: var(--x-ink); }
+.guess button span:last-child { color: var(--y-ink); }
+.guess button:hover, .guess button:focus-visible { background: #ffffffa6; outline: 2px solid var(--accent-dark); outline-offset: -3px; }
 .plot-frame { height: clamp(320px, 34vw, 427px); position: relative; margin-bottom: 1px; }
 .plot { position: absolute; inset: 7px 12px 57px 58px; border: 1px solid #d9cfc5; }
 .quadrants { position: absolute; inset: 0; pointer-events: none; background: conic-gradient(from 0deg at var(--reference-x, 50%) var(--reference-y, 50%), #e4ecff 0 25%, #ffe9ae 25% 50%, #ffe4dc 50% 75%, #e4f2dc 75% 100%); }
@@ -123,6 +134,8 @@ nav a:hover, .wordmark:hover { color: var(--accent); text-decoration: underline;
 .dot::before { content: ""; width: 10px; height: 10px; border: 1.5px solid var(--white); border-radius: 50%; background: currentColor; box-shadow: 0 0 0 1px #25483445; }
 .dot:hover, .dot:focus-visible, .dot[aria-pressed="true"] { z-index: 3; color: var(--orange); }
 .dot[aria-pressed="true"]::before, .dot:hover::before, .dot:focus-visible::before { width: 14px; height: 14px; box-shadow: 0 0 0 2px #a04a2d55; }
+.dot, .dot-label { transition: left 650ms cubic-bezier(.3, .9, .3, 1), top 650ms cubic-bezier(.3, .9, .3, 1); }
+.no-motion > * { transition: none; }
 .dot-label { position: absolute; z-index: 2; pointer-events: none; color: #303e8b; font-size: 10px; line-height: 12px; font-weight: 800; width: 17px; text-align: center; }
 .dot-label.selected { color: #8d3b20; text-decoration: underline; text-underline-offset: 2px; }
 .tooltip { position: absolute; z-index: 4; width: max-content; max-width: min(205px, 85%); background: var(--accent-dark); color: white; border-radius: 8px; padding: 8px 11px; font-size: 12px; line-height: 1.35; pointer-events: none; }
@@ -148,6 +161,8 @@ select:hover { border-color: var(--accent); }
 .button-primary { flex: 1; color: white; background: var(--accent-dark); }
 .button-primary:hover { background: var(--accent); }
 .button-primary span { font-size: 19px; line-height: .8; }
+.button-guess { width: 100%; margin-top: 7px; background: #ffcf69; color: var(--ink); }
+.button-guess:hover { background: #ffdc8f; }
 .button-icon, .button-secondary { border-color: #ccd0c4; color: var(--accent-dark); background: var(--white); }
 .button-icon { min-width: 42px; font-size: 19px; line-height: 1; }
 .button-icon:hover, .button-secondary:hover { background: var(--accent-light); }
@@ -165,6 +180,9 @@ select:hover { border-color: var(--accent); }
 .country-metric strong { font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .country-metric small { grid-column: 1 / -1; color: var(--muted); font-size: 11px; text-align: right; }
 
+.neighbours { margin: 0; padding-top: 9px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.neighbours strong { display: block; color: var(--ink); }
+
 .presets { display: flex; align-items: start; gap: 14px 20px; margin-block: 20px; }
 .presets h2 { font: 400 29px/1 var(--serif); margin: 3px 0 0; white-space: nowrap; }
 .preset-list { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -173,8 +191,6 @@ select:hover { border-color: var(--accent); }
 .preset-list button:nth-child(3n) { background: var(--y-wash); }
 .preset-list button:hover { border-color: var(--accent); }
 .preset-list button[aria-pressed="true"] { background: var(--accent-dark); border-color: var(--accent-dark); color: white; }
-.preset-list button[aria-pressed="true"] b { color: inherit; }
-.preset-list b { color: var(--accent); margin-inline: 3px; }
 
 .data-section { max-width: 900px; }
 details { border-top: 1px solid var(--line); padding-block: 11px; }
@@ -192,8 +208,53 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; }
 caption { text-align: left; color: var(--muted); padding-bottom: 4px; }
 th, td { padding: 5px 7px; border-bottom: 1px solid var(--line); text-align: right; }
 th:first-child { text-align: left; }
-.footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; margin-block: 28px 20px; color: var(--muted); font-size: 12px; }
-.footer span:first-child { font-weight: 750; }
+.footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; margin-block: 28px 20px; color: var(--muted); font-size: 12px; }
+
+/* Podpis AIdventu, společný pro všechny projekty kalendáře. */
+a.aidvent-signature {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-inline-size: 100%;
+  min-block-size: 2.65rem;
+  box-sizing: border-box;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid #d2c8b6;
+  border-radius: 0.35rem;
+  background: #f3ecdc;
+  color: #1c1a17;
+  font: 600 0.8125rem/1.2 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+  vertical-align: middle;
+}
+
+.aidvent-signature__mark {
+  flex: none;
+  color: #c4301c;
+  font: italic 700 1.45rem/1 Caveat, "Segoe Print", "Bradley Hand", cursive;
+  transform: rotate(-8deg);
+}
+
+.aidvent-signature__credit {
+  display: block;
+  margin-top: 0.12rem;
+  color: #52473d;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+a.aidvent-signature:hover .aidvent-signature__title {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a.aidvent-signature:focus-visible {
+  outline: 2px solid #c4301c;
+  outline-offset: 2px;
+}
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
 .axis-tone-x { --axis-ink: var(--x-ink); --axis-wash: var(--x-wash); --axis-bar: var(--x-bar); }
@@ -215,10 +276,10 @@ th:first-child { text-align: left; }
 .origin-x { background: var(--x-wash); color: var(--x-ink); }
 .origin-y { background: var(--y-wash); color: var(--y-ink); }
 .chart-foot #correlation { margin-left: auto; }
-.chart-jump { color: var(--accent-dark); font-weight: 750; text-underline-offset: 3px; }
+.chart-jump { padding: 0; border: 0; background: none; color: var(--accent-dark); font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
 .button-primary span { transition: transform 230ms ease; }
 .button-primary:hover span { transform: rotate(-15deg) scale(1.16); }
-@media (prefers-reduced-motion: reduce) { .button-primary span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .button-primary span, .dot, .dot-label { transition: none; } }
 
 .metric-guide { margin-block: 18px 30px; scroll-margin-top: 16px; }
 #sources, #rankings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
@@ -283,7 +344,7 @@ th:first-child { text-align: left; }
   .sidebar { display: contents; }
   .controls, .country-card { width: 100%; }
   .controls { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .controls h2, .actions { grid-column: 1 / -1; margin: 0; }
+  .controls h2, .actions, .button-guess { grid-column: 1 / -1; margin: 0; }
   .controls h2 { font-size: 26px; }
   .axis-control + .axis-control { margin: 0; }
   .country-card { order: 3; }

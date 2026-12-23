@@ -1,0 +1,4 @@
+# Statický web bez sestavování: publikuje se přímo složka projektu.
+[build]
+  publish = "."
+  command = ""

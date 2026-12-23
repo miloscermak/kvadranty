@@ -1,8 +1,10 @@
 # Kvadranty
 
-Otevřete `index.html` v prohlížeči. Graf, data i písma jsou součástí projektu a fungují offline. Stejnou složku lze použít jako statický web.
+Web běží na <https://kvadranty.netlify.app>. Je to 23. den [AIdventu 2026](https://aidvent.inspiruj.se/). Netlify ho nasazuje sám po každém pushi do větve `main`.
 
-Vyberte ukazatel pro každou osu nebo nechte dvojici vylosovat. Kliknutím na bod zobrazíte původní hodnoty země a její odchylku od středu. Pod grafem jsou vybrané dvojice, znění otázek a dva žebříčky zemí s původními hodnotami. Kliknutí v žebříčku zvýrazní zemi v grafu. Pod žebříčky jsou metodika, tabulka a export CSV.
+Na počítači stačí otevřít `index.html` v prohlížeči. Graf, data i písma jsou součástí projektu a fungují offline. Stejnou složku lze použít jako statický web.
+
+Vyberte ukazatel pro každou osu nebo nechte dvojici vylosovat. Kliknutím na bod zobrazíte původní hodnoty země a její odchylku od středu. Detail země vypíše i to, kdo s ní sdílí kvadrant. Tlačítko **Kde leží Česko?** vylosuje dvojici, schová body a nechá vás tipnout kvadrant. V detailu země jde místo Česka zvolit jinou. **Sdílet graf** zkopíruje odkaz s dvojicí i zemí. Pod grafem jsou vybrané dvojice, znění otázek a dva žebříčky zemí. Graf, detail i žebříčky zaokrouhlují stejně, nezaokrouhlené hodnoty jsou v tabulce a v CSV. Kliknutí v žebříčku zvýrazní zemi v grafu. Pod žebříčky jsou metodika, tabulka a export CSV.
 
 ## Data
 
@@ -17,7 +19,7 @@ Souřadnice bodu jsou původní hodnoty země. Referenční hodnoty obou os prot
 
 ## Přidání vlastního ukazatele
 
-Připravte jeden soubor JSON podle ukázky níže a vyberte ho v nabídce **Přidat vlastní ukazatel**. Import se objeví na ose X. Prohlížeč jej zkusí uložit pro příští návštěvu. Pro trvalé přidání do výchozí nabídky zapište ukazatel do pole `metrics` v souboru `datasets.js` a vyplňte také tematickou skupinu `group` a referenční hodnotu `reference`.
+V nabídce **Přidat vlastní ukazatel** stáhněte vzor, nebo připravte soubor JSON podle ukázky níže, a vyberte ho tamtéž. Import se objeví na ose X. Prohlížeč jej zkusí uložit pro příští návštěvu, odebrat ho jde ve stejné nabídce. Pro trvalé přidání do výchozí nabídky zapište ukazatel do pole `metrics` v souboru `datasets.js` a vyplňte také tematickou skupinu `group` a referenční hodnotu `reference`.
 
 Příklad vychází z publikovaných údajů o umělecké tvorbě. Vlastnímu ukazateli dejte nové ID, uveďte původ hodnot a použijte kódy zemí jako v ukázce. Zdroj se kontroluje podle formátu odkazu. Při přípravě s AI porovnejte čísla s původní tabulkou.
 

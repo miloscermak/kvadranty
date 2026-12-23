@@ -10,16 +10,22 @@ const dots = byId("dots");
 const tooltip = byId("tooltip");
 const countryCodes = Object.keys(countries).sort((a, b) => countries[a].localeCompare(countries[b], "cs"));
 const examples = [
-  ["graduates", "life-sat"],
-  ["ai", "climate-action"],
-  ["cars", "renewables"],
-  ["leaving-home", "restaurants"],
-  ["tourism", "culture-matters"]
-].filter((pair) => pair.every((id) => metrics.some((metric) => metric.id === id)));
+  ["first-child", "life-expectancy", "Pozdější děti, delší život?"],
+  ["restaurants", "making-art", "Dražší restaurace, víc umělců?"],
+  ["crowding", "ai", "Plný byt, míň umělé inteligence?"],
+  ["graduates", "life-sat", "Jsou vzdělanější spokojenější?"],
+  ["ai", "climate-action", "Kdo zkouší AI, myslí i na klima?"],
+  ["tourism", "culture-matters", "Jezdí turisté za kulturou?"]
+];
 
 const numeral = new Intl.NumberFormat("cs", { maximumFractionDigits: 3 });
 const metricById = (id) => metrics.find((metric) => metric.id === id);
-const differenceUnit = (metric) => metric.unit === "%" ? "p. b." : metric.unit;
+// Za číslem se jednotka skloňuje jinak než u osy: „body“, ale „7,2 bodu“.
+const valueUnit = (metric) => metric.valueUnit || metric.unit;
+const differenceUnit = (metric) => {
+  if (metric.unit === "%") return "p. b.";
+  return metric.unit.startsWith("body") ? "b." : valueUnit(metric);
+};
 const compactNumeral = new Intl.NumberFormat("cs", { notation: "compact", maximumFractionDigits: 2 });
 // Graf, detail i žebříčky zaokrouhlují stejně. Nezaokrouhlené hodnoty zůstávají v tabulce a v CSV.
 const decimalsFor = (metric, value) => Math.abs(value) < 1 ? Math.max(metric.digits, 2) : metric.digits;
@@ -27,7 +33,7 @@ const roundedLabel = (metric, value) => value.toLocaleString("cs", {
   minimumFractionDigits: metric.digits,
   maximumFractionDigits: decimalsFor(metric, value)
 });
-const valueLabel = (metric, value) => `${roundedLabel(metric, value)} ${metric.unit}`;
+const valueLabel = (metric, value) => `${roundedLabel(metric, value)} ${valueUnit(metric)}`;
 const differenceLabel = (metric, value) => {
   const delta = Number((value - metric.reference).toFixed(decimalsFor(metric, value)));
   const sign = delta === 0 ? "" : delta > 0 ? "+" : "−";
@@ -38,6 +44,9 @@ const storageKey = "kvadranty.imports.v1";
 let selectedCountry = "CZ";
 let points = [];
 let urlUpdate;
+// Rozehraný tip: země, kterou máme najít. Mimo hru je null.
+let guessedCountry = null;
+const score = { hits: 0, total: 0 };
 
 function element(tag, className, label) {
   const node = document.createElement(tag);
@@ -179,21 +188,15 @@ function showTooltip(point, xMetric, yMetric) {
   tooltip.style.top = `${top}px`;
 }
 
-function drawPoints(xMetric, yMetric, xScale, yScale) {
-  dots.replaceChildren();
-  tooltip.hidden = true;
+// Tlačítka zemí vzniknou jednou. Při změně dvojice se jen přesunou, takže je vidět, kam která země odletěla.
+function createPoints() {
   points = countryCodes.map((code) => {
-    const x = xScale.position(xMetric.values[code]);
-    const y = 1 - yScale.position(yMetric.values[code]);
     const button = element("button", "dot");
     button.type = "button";
-    button.style.left = `${x * 100}%`;
-    button.style.top = `${y * 100}%`;
-    button.setAttribute("aria-label", `${countries[code]}, X ${valueLabel(xMetric, xMetric.values[code])}, Y ${valueLabel(yMetric, yMetric.values[code])}`);
     const label = element("span", "dot-label", code);
     label.setAttribute("aria-hidden", "true");
-    const point = { code, x, y, button, label };
-    const open = () => showTooltip(point, xMetric, yMetric);
+    const point = { code, x: 0.5, y: 0.5, button, label };
+    const open = () => showTooltip(point, metricById(xSelect.value), metricById(ySelect.value));
     const close = () => { tooltip.hidden = true; };
     button.addEventListener("pointerenter", open);
     button.addEventListener("pointerleave", close);
@@ -203,11 +206,57 @@ function drawPoints(xMetric, yMetric, xScale, yScale) {
     dots.append(button, label);
     return point;
   });
-  selectCountry(selectedCountry);
+}
+
+function movePoints(xMetric, yMetric, xScale, yScale) {
+  tooltip.hidden = true;
+  for (const point of points) {
+    const { code, button } = point;
+    point.x = xScale.position(xMetric.values[code]);
+    point.y = 1 - yScale.position(yMetric.values[code]);
+    button.style.left = `${point.x * 100}%`;
+    button.style.top = `${point.y * 100}%`;
+    button.setAttribute("aria-label", `${countries[code]}, X ${valueLabel(xMetric, xMetric.values[code])}, Y ${valueLabel(yMetric, yMetric.values[code])}`);
+  }
+}
+
+// Po odhalení tipu se země rozletí ze středu EU.
+function gatherPoints() {
+  dots.classList.add("no-motion");
+  for (const { button, label } of points) {
+    button.style.left = label.style.left = "var(--reference-x)";
+    button.style.top = label.style.top = "var(--reference-y)";
+  }
+  dots.getBoundingClientRect();
+  dots.classList.remove("no-motion");
+}
+
+const sideOf = (metric, code) => Math.sign(metric.values[code] - metric.reference);
+const sideLabel = (side) => side > 0 ? "vyšší" : side < 0 ? "nižší" : "stejné";
+const quadrantLabel = (sideX, sideY) => `X ${sideLabel(sideX)}, Y ${sideLabel(sideY)}`;
+
+function showNeighbours(code, x, y) {
+  const sideX = sideOf(x, code);
+  const sideY = sideOf(y, code);
+  const box = byId("neighbours");
+  if (!sideX || !sideY) {
+    box.replaceChildren(element("strong", null, "Přesně na dělicí čáře"), element("span", null, "Hodnota se shoduje se středem grafu."));
+    return;
+  }
+  const others = countryCodes.filter((other) => other !== code && sideOf(x, other) === sideX && sideOf(y, other) === sideY);
+  box.replaceChildren(
+    element("strong", null, `Kvadrant: ${quadrantLabel(sideX, sideY)}`),
+    element("span", null, others.length ? `Společnost tu dělá ${others.map((other) => countries[other]).join(", ")}.` : "Žádná další země tu není.")
+  );
 }
 
 function selectCountry(code) {
   selectedCountry = code;
+  byId("guess-start").textContent = `Kde leží ${countries[code]}?`;
+  if (guessedCountry && guessedCountry !== code) {
+    render();
+    return;
+  }
   const x = metricById(xSelect.value);
   const y = metricById(ySelect.value);
   countrySelect.value = code;
@@ -229,11 +278,13 @@ function selectCountry(code) {
     );
     return row;
   }));
+  showNeighbours(code, x, y);
   updateRankingHighlight(code);
+  updateUrl();
   placeLabels();
 }
 
-function correlation(x, y) {
+function correlationOf(x, y) {
   const average = (values) => values.reduce((total, value) => total + value, 0) / values.length;
   const xs = countryCodes.map((code) => x.values[code]);
   const ys = countryCodes.map((code) => y.values[code]);
@@ -250,9 +301,21 @@ function correlation(x, y) {
     squareY += dy ** 2;
   }
   const denominator = Math.sqrt(squareX * squareY);
-  if (denominator === 0) return "Pearsonovo r = —";
-  const coefficient = Number((cross / denominator).toFixed(2));
-  return `Pearsonovo r = ${coefficient.toLocaleString("cs", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return denominator === 0 ? null : Number((cross / denominator).toFixed(2));
+}
+
+function correlationLabel(r) {
+  if (r === null) return "Pearsonovo r = —";
+  return `Pearsonovo r = ${r.toLocaleString("cs", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+// Hranice 0,3 a 0,6 jsou orientační, jen překládají koeficient do běžné řeči.
+function readingOf(r) {
+  if (r === null) return "Jedno z čísel je všude stejné, souvislost se spočítat nedá.";
+  const strength = Math.abs(r);
+  if (strength < 0.3) return "Skoro žádná souvislost. Jedno číslo o druhém moc neprozradí.";
+  const strengthLabel = strength < 0.6 ? "Středně silná" : "Výrazná";
+  return `${strengthLabel} souvislost: kde je vyšší X, bývá ${r > 0 ? "vyšší i" : "nižší"} Y. Proč, to graf neřekne.`;
 }
 
 function axisBadge(axis) {
@@ -422,20 +485,85 @@ function updateTable(x, y) {
   table.replaceChildren(element("caption", null, "Původní hodnoty ze zdrojů"), heading, body);
 }
 
-function updateUrl(x, y) {
+const stateHash = () => `#${new URLSearchParams({ x: xSelect.value, y: ySelect.value, zeme: selectedCountry })}`;
+
+function updateUrl() {
   clearTimeout(urlUpdate);
   urlUpdate = setTimeout(() => {
-    const params = new URLSearchParams(location.hash.slice(1));
-    if (params.get("x") === x.id && params.get("y") === y.id) return;
+    if (location.hash === stateHash()) return;
     try {
-      history.replaceState(null, "", `#${new URLSearchParams({ x: x.id, y: y.id })}`);
+      history.replaceState(null, "", stateHash());
     } catch {
       // Některé režimy prohlížeče změnu místní adresy omezují.
     }
   }, 100);
 }
 
-function render() {
+async function share() {
+  const button = byId("share");
+  const url = location.href.split("#")[0] + stateHash();
+  const x = metricById(xSelect.value);
+  const y = metricById(ySelect.value);
+  // Na telefonu otevřeme systémové sdílení, na počítači stačí zkopírovat odkaz.
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try {
+      await navigator.share({ title: `${x.title} × ${y.title} | Kvadranty`, url });
+    } catch {
+      // Zavření nabídky sdílení není chyba.
+    }
+    return;
+  }
+  let message = "Odkaz je zkopírovaný";
+  try {
+    await navigator.clipboard.writeText(url);
+    if (x.imported || y.imported) message = "Zkopírováno. Vlastní ukazatel ale uvidíte jen vy";
+  } catch {
+    message = "Zkopírujte adresu stránky";
+  }
+  button.textContent = message;
+  setTimeout(() => { button.textContent = "Sdílet graf"; }, 2600);
+}
+
+function randomPair(allowed = () => true) {
+  const pairs = [];
+  for (const x of metrics) {
+    for (const y of metrics) {
+      const isShown = [x.id, y.id].every((id) => id === xSelect.value || id === ySelect.value);
+      if (x !== y && !isShown && allowed(x, y)) pairs.push([x.id, y.id]);
+    }
+  }
+  return pairs[Math.floor(Math.random() * pairs.length)];
+}
+
+function startGuess() {
+  const code = selectedCountry;
+  // Země na dělicí čáře nepatří do žádného kvadrantu, takovou dvojici přeskočíme.
+  const pair = randomPair((x, y) => sideOf(x, code) && sideOf(y, code));
+  if (!pair) return;
+  [xSelect.value, ySelect.value] = pair;
+  render(code);
+  document.querySelector(".chart-card").scrollIntoView();
+  byId("guess").querySelector("button").focus({ preventScroll: true });
+}
+
+function answerGuess(sideX, sideY) {
+  const code = guessedCountry;
+  const x = metricById(xSelect.value);
+  const y = metricById(ySelect.value);
+  const correct = [sideOf(x, code), sideOf(y, code)];
+  const isHit = correct[0] === sideX && correct[1] === sideY;
+  score.total += 1;
+  if (isHit) score.hits += 1;
+  gatherPoints();
+  render();
+  const verdict = isHit ? "Trefa!" : "Vedle.";
+  byId("verdict").textContent = `${verdict} ${countries[code]}: ${quadrantLabel(...correct)}. Trefy: ${score.hits} z ${score.total}.`;
+  byId("verdict").hidden = false;
+  byId("guess-again").hidden = false;
+  byId("guess-again").focus({ preventScroll: true });
+}
+
+function render(guessFor = null) {
   const x = metricById(xSelect.value);
   const y = metricById(ySelect.value);
   if (!x || !y || x === y) return;
@@ -457,16 +585,27 @@ function render() {
     const source = sameReference ? "" : `${referenceLabel(metric)} · `;
     byId(`origin-${axis}`).textContent = `${axis.toUpperCase()} ${source}${value}`;
   }
-  byId("correlation").textContent = correlation(x, y);
+  const r = correlationOf(x, y);
+  byId("correlation").textContent = correlationLabel(r);
+
+  // Při tipování schováme všechno, co by prozradilo výsledek.
+  guessedCountry = guessFor;
+  document.body.classList.toggle("guessing", Boolean(guessFor));
+  byId("guess").hidden = !guessFor;
+  byId("verdict").hidden = true;
+  byId("guess-again").hidden = true;
+  byId("reading").textContent = guessFor
+    ? `Kam padne ${countries[guessFor]}? Klikněte do jednoho ze čtyř polí. Čáry ukazují hodnotu za celou EU.`
+    : readingOf(r);
 
   const xScale = chartScale(x);
   const yScale = chartScale(y);
   drawGrid(xScale, yScale);
   byId("rankings").replaceChildren(buildRanking(x, "x"), buildRanking(y, "y"));
-  drawPoints(x, y, xScale, yScale);
+  movePoints(x, y, xScale, yScale);
+  selectCountry(selectedCountry);
   updateSources(x, y);
   updateTable(x, y);
-  updateUrl(x, y);
   for (const button of byId("presets").querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.x === x.id && button.dataset.y === y.id));
   }
@@ -644,22 +783,25 @@ async function importFile(event) {
 restoreImports();
 populateSelects();
 listImports();
+createPoints();
 for (const code of countryCodes) countrySelect.append(new Option(countries[code], code));
-for (const [x, y] of examples) {
+for (const [x, y, teaser] of examples) {
   const button = element("button");
   button.type = "button";
   button.dataset.x = x;
   button.dataset.y = y;
-  button.append(metricById(x).title, element("b", null, "×"), metricById(y).title);
+  button.textContent = teaser;
+  button.title = `${metricById(x).title} × ${metricById(y).title}`;
   button.addEventListener("click", () => choosePair(x, y));
   byId("presets").append(button);
 }
 
-const defaultPair = ["graduates", metricById("culture-matters") ? "culture-matters" : "life-sat"];
+const defaultPair = ["graduates", "culture-matters"];
 function applyUrlPair() {
   const params = new URLSearchParams(location.hash.slice(1));
   const x = params.get("x");
   const y = params.get("y");
+  if (Object.hasOwn(countries, params.get("zeme") ?? "")) selectedCountry = params.get("zeme");
   if (x !== y && metricById(x) && metricById(y)) choosePair(x, y);
   else if (!xSelect.value || xSelect.value === ySelect.value) choosePair(...defaultPair);
 }
@@ -668,17 +810,17 @@ window.addEventListener("hashchange", () => {
   clearTimeout(urlUpdate);
   applyUrlPair();
 });
-xSelect.addEventListener("change", render);
-ySelect.addEventListener("change", render);
+xSelect.addEventListener("change", () => render());
+ySelect.addEventListener("change", () => render());
 countrySelect.addEventListener("change", () => selectCountry(countrySelect.value));
 byId("swap").addEventListener("click", () => choosePair(ySelect.value, xSelect.value));
-byId("random").addEventListener("click", () => {
-  const alternatives = metrics.filter((metric) => metric.id !== xSelect.value || metrics.length === 2);
-  const x = alternatives[Math.floor(Math.random() * alternatives.length)].id;
-  const second = metrics.filter((metric) => metric.id !== x && (x !== ySelect.value || metric.id !== xSelect.value || metrics.length === 2));
-  const y = second[Math.floor(Math.random() * second.length)].id;
-  choosePair(x, y);
-});
+byId("random").addEventListener("click", () => choosePair(...randomPair()));
+byId("guess-start").addEventListener("click", startGuess);
+byId("guess-again").addEventListener("click", startGuess);
+byId("share").addEventListener("click", share);
+for (const button of byId("guess").children) {
+  button.addEventListener("click", () => answerGuess(Number(button.dataset.sideX), Number(button.dataset.sideY)));
+}
 byId("csv").addEventListener("click", downloadCsv);
 byId("sample").addEventListener("click", downloadSample);
 // Dvojice je uložená za křížkem v adrese, proto odkazy uvnitř stránky adresu nemění.
