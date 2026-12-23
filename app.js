@@ -250,7 +250,6 @@ function updateUrl(x, y) {
   urlUpdate = setTimeout(() => {
     const params = new URLSearchParams(location.hash.slice(1));
     if (params.get("x") === x.id && params.get("y") === y.id) return;
-    if (location.hash === "#data" || location.hash === "#graf") return;
     try {
       history.replaceState(null, "", `#${new URLSearchParams({ x: x.id, y: y.id })}`);
     } catch {
@@ -414,7 +413,10 @@ function applyUrlPair() {
   else if (!xSelect.value || xSelect.value === ySelect.value) choosePair(...defaultPair);
 }
 applyUrlPair();
-window.addEventListener("hashchange", applyUrlPair);
+window.addEventListener("hashchange", () => {
+  clearTimeout(urlUpdate);
+  applyUrlPair();
+});
 xSelect.addEventListener("change", render);
 ySelect.addEventListener("change", render);
 countrySelect.addEventListener("change", () => selectCountry(countrySelect.value));
